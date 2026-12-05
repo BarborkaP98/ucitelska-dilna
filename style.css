@@ -1,3 +1,19 @@
 h1 {
   color: #2a6f97;
 }
+body {
+  margin: 0;
+  font-family: Arial;
+  text-align: center;
+  background: radial-gradient(circle at center, #2e7d32, #1b5e20);
+  
+  background-size: cover;
+  color: white;
+
+}
+button {
+  padding: 8px 15px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+}
