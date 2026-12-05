@@ -1,19 +1,87 @@
-h1 {
-  color: #fff8ec;
+:root {
+  --pozadi: #0f5233;
+  --karta: #fff8ec;
+  --text-karty: #0f5233;
+  --akcent: #ffc233;
+  --akcent-tmavsi: #e6a800;
+
+  /* Alternativa: modrá + žlutá
+  --pozadi: #1b3a6b;
+  --text-karty: #1b3a6b;
+  */
 }
+
 body {
   margin: 0;
-  font-family: Arial;
+  padding: 20px 16px;
+  font-family: "Nunito", Arial, sans-serif;
   text-align: center;
-  background: #0f5233;
-  
-  background-size: cover;
+  background: var(--pozadi);
   color: white;
-
 }
+
+h1 {
+  font-family: "Fredoka", Arial, sans-serif;
+  font-weight: 600;
+  font-size: 2.4rem;
+  color: var(--karta);
+  margin: 20px 0 10px;
+}
+
+form {
+  background: var(--karta);
+  color: var(--text-karty);
+  max-width: 400px;
+  margin: 20px auto;
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3);
+  text-align: left;
+}
+
+label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+select {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px;
+  margin-bottom: 20px;
+  font-family: inherit;
+  font-size: 1rem;
+  color: var(--text-karty);
+  background: white;
+  border: 2px solid var(--text-karty);
+  border-radius: 8px;
+}
+
+select:focus {
+  outline: 3px solid var(--akcent);
+}
+
 button {
-  padding: 8px 15px;
-  border-radius: 6px;
+  display: block;
+  width: 100%;
+  padding: 14px;
+  font-family: "Fredoka", Arial, sans-serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  color: var(--text-karty);
+  background: var(--akcent);
   border: none;
+  border-radius: 10px;
   cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+}
+
+button:hover {
+  background: var(--akcent-tmavsi);
+}
+
+button:active {
+  transform: scale(0.97);
 }
