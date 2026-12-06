@@ -515,28 +515,21 @@ function slovniDeleni(tabulka) {
 // Která slovní úloha patří ke kterému tématu
 const celaNasobilka = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
+// Slovní úlohy jsou jen u témat sčítání a odčítání
 const slovniPodleTematu = {
   "Sčítání a odčítání do 10": function () { return slovniScitaniOdcitani(10); },
   "Sčítání a odčítání do 20": function () { return slovniScitaniOdcitani(20); },
   "Sčítání a odčítání do 20 s přechodem přes desítku": function () { return slovniScitaniOdcitani(20); },
   "Sčítání a odčítání do 100": function () { return slovniScitaniOdcitani(100, 10); },
   "Sčítání a odčítání do 100 s přechodem přes desítku": function () { return slovniScitaniOdcitani(100, 10); },
-  "Násobení 2, 3, 5, 10": function () { return slovniNasobeni([2, 3, 5, 10]); },
-  "Dělení 2, 3, 5, 10": function () { return slovniDeleni([2, 3, 5, 10]); },
-  "Násobení (celá násobilka)": function () { return slovniNasobeni(celaNasobilka); },
-  "Dělení (celá násobilka)": function () { return slovniDeleni(celaNasobilka); },
   "Písemné sčítání a odčítání": function () { return slovniScitaniOdcitani(1000, 100); },
   "Písemné sčítání a odčítání do 1 000 000": function () { return slovniScitaniOdcitani(1000000, 10000); }
 };
 
-// Záloha pro témata bez vlastní slovní úlohy: sčítání/odčítání podle ročníku [max, min]
-const zalohaPodleRocniku = { "1": [20, 1], "2": [100, 10], "3": [1000, 100], "4": [100000, 10000] };
-
 function slovniUlohaProTema() {
   const f = slovniPodleTematu[tema.value];
-  if (f) return f();
-
-  const z = zalohaPodleRocniku[rocnik.value];
+  return f ? f() : null;   // pro ostatní témata žádná slovní úloha
+}
   if (z) return slovniScitaniOdcitani(z[0], z[1]);
 
   return null;   // pro vyšší ročníky zatím nic
