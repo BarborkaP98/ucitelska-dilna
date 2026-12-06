@@ -137,3 +137,23 @@ button:active {
   margin-left: 8px;
   border-bottom: 2px solid var(--text-karty);
 }
+.ramecek-pisemne {
+  padding-top: 28px;
+}
+
+.pisemne {
+  min-width: 5em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pisemne .radek {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.6em;
+}
+
+.misto-vysledku {
+  border-top: 2px solid var(--text-karty);
+  height: 1.6em;
+  margin-top: 4px;
+}
