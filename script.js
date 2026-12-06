@@ -268,7 +268,9 @@ tlacitko.addEventListener("click", function () {
   nadpisUloh.textContent = "Příklady";
   vystup.appendChild(nadpisUloh);
 
-  vystup.appendChild(vytvorRamecky(priklady, false));
+  const mrizkaUloh = vytvorRamecky(priklady, false);
+  vystup.appendChild(mrizkaUloh);
+  prizpusobPisma(mrizkaUloh);
 
   const nadpisReseni = document.createElement("h2");
   nadpisReseni.textContent = "Řešení";
