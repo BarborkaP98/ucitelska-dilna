@@ -196,6 +196,14 @@ function zaokrouhleniNaStovky() {
   } while (a % 100 === 0);
   return { text: a + " ≈", vysledek: Math.round(a / 100) * 100 };
 }
+// Zaokrouhlení na zadaný řád (10, 100, 1000, ...). Polovina se zaokrouhluje nahoru.
+function zaokrouhleni(rad, max) {
+  let a;
+  do {
+    a = nahodneCislo(rad + 1, max);
+  } while (a % rad === 0);
+  return { text: a + " ≈", vysledek: Math.round(a / rad) * rad };
+}
 // Číselný obor do 1 000: každý příklad je náhodně jednoho ze tří druhů
 function ciselnyObor1000() {
   const druh = nahodneCislo(1, 3);
@@ -233,14 +241,7 @@ function pisemneScitaniOdcitani(max = 1000) {
   const dolni = max / 10;
 
   if (Math.random() < 0.5) {
-    const a = nahodneCislo(dolni, max - dolni - 1);
-    const b = nahodneCislo(dolni, max - 1 - a);   // součet nikdy nepřekročí max - 1
-    return {
-      text: a + " + " + b + " =",
-      vysledek: formatuj(a + b),
-      pisemne: { a: a, b: b, znak: "+" }
-    };
-  }
+   
 
   const a = nahodneCislo(2 * dolni, max - 1);
   const b = nahodneCislo(dolni, a - 1);           // rozdíl nikdy nevyjde záporný
@@ -421,8 +422,6 @@ const generatory = {
   "Obvod čtverce a obdélníku": obvodCtverceObdelniku,
   "Obsah čtverce a obdélníku": obsahCtverceObdelniku
 };
-};
-
 // ---------- Rámečky ----------
 
 // Čísla pod sebou: řádek s prvním číslem, řádek se znaménkem a druhým číslem, místo na výsledek
