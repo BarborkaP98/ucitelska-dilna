@@ -716,13 +716,22 @@ tlacitko.addEventListener("click", function () {
   // hlavička: na obrazovce je vidět nadpis, při tisku i jméno, třída, datum a body
   const hlavicka = document.createElement("div");
   hlavicka.className = "hlavicka-listu";
-  hlavicka.innerHTML =
+    hlavicka.innerHTML =
     '<h2>' + (jeTest ? "Test: " : "") + tema.value + '</h2>' +
     '<div class="jmeno-radek">' +
-      '<span>Jméno: <span class="linka"></span></span>' +
-      (jeTest ? '<span>Třída: <span class="linka kratka"></span></span>' : '') +
-      '<span>Datum: <span class="linka kratka"></span></span>' +
-      (jeTest ? '<span>Body: <span class="linka kratka"></span> / ' + bodu + '</span>' : '') +
+      (jeTest
+        ? '<div class="radek-hlavicky">' +
+            '<span class="pole siroke">Jméno: <span class="linka"></span></span>' +
+            '<span class="pole">Třída: <span class="linka"></span></span>' +
+          '</div>' +
+          '<div class="radek-hlavicky">' +
+            '<span class="pole">Datum: <span class="linka"></span></span>' +
+            '<span class="pole">Body: <span class="linka"></span> / ' + bodu + '</span>' +
+          '</div>'
+        : '<div class="radek-hlavicky">' +
+            '<span class="pole siroke">Jméno: <span class="linka"></span></span>' +
+            '<span class="pole">Datum: <span class="linka"></span></span>' +
+          '</div>') +
     '</div>';
   vystup.appendChild(hlavicka);
 
