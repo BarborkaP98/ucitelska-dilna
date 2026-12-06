@@ -26,10 +26,15 @@ const temata = {
   ],
   "4": [
     "Přirozená čísla do 1 000 000",
-    "Písemné početní operace",
-    "Zlomky – základní seznámení",
+    "Zaokrouhlování na tisíce",
+    "Písemné sčítání a odčítání do 1 000 000",
+    "Písemné násobení jednomístným číslem",
+    "Písemné násobení dvojmístným číslem",
+    "Písemné dělení jednomístným číslem",
     "Jednotky a jejich převody",
-    "Obvod a obsah základních rovinných útvarů"
+    "Obvod čtverce a obdélníku",
+    "Obsah čtverce a obdélníku",
+    "Zlomky – základní seznámení"
   ],
   "5": [
     "Početní operace s přirozenými čísly",
@@ -223,24 +228,165 @@ function ciselnyObor1000() {
     vysledek: s * 100 + d * 10 + j
   };
 }
-// Písemné sčítání a odčítání do 1 000 (čísla pod sebou)
-function pisemneScitaniOdcitani() {
+// Písemné sčítání a odčítání (čísla pod sebou); max = 1000 (3. ročník) nebo 1000000 (4. ročník)
+function pisemneScitaniOdcitani(max = 1000) {
+  const dolni = max / 10;
+
   if (Math.random() < 0.5) {
-    const a = nahodneCislo(100, 899);
-    const b = nahodneCislo(100, 999 - a);   // součet nikdy nepřekročí 999
+    const a = nahodneCislo(dolni, max - dolni - 1);
+    const b = nahodneCislo(dolni, max - 1 - a);   // součet nikdy nepřekročí max - 1
     return {
       text: a + " + " + b + " =",
-      vysledek: a + b,
+      vysledek: formatuj(a + b),
       pisemne: { a: a, b: b, znak: "+" }
     };
   }
 
+  const a = nahodneCislo(2 * dolni, max - 1);
+  const b = nahodneCislo(dolni, a - 1);           // rozdíl nikdy nevyjde záporný
+  return {
+    text: a + " − " + b + " =",
+    vysledek: formatuj(a - b),
+    pisemne: { a: a, b: b, znak: "−" }
+  };
+}
   const a = nahodneCislo(200, 999);
   const b = nahodneCislo(100, a - 1);       // rozdíl nikdy nevyjde záporný
   return {
     text: a + " − " + b + " =",
     vysledek: a - b,
     pisemne: { a: a, b: b, znak: "−" }
+  };
+}
+// Zapíše číslo s mezerami po tisících: 345678 -> 345 678
+function formatuj(cislo) {
+  return String(cislo).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0");
+}
+
+// Přirozená čísla do 1 000 000: porovnávání, číslo před a po, skládání z řádů
+function ciselnyObor1000000() {
+  const druh = nahodneCislo(1, 3);
+
+  if (druh === 1) {
+    const a = nahodneCislo(100000, 999999);
+    const b = Math.random() < 0.5 ? nahodneCislo(100000, 999999) : a + nahodneCislo(-2000, 2000);
+    let znak = "=";
+    if (a < b) znak = "<";
+    if (a > b) znak = ">";
+    return { text: formatuj(a) + " ○ " + formatuj(b), vysledek: znak };
+  }
+
+  if (druh === 2) {
+    const a = nahodneCislo(100001, 999998);
+    if (Math.random() < 0.5) {
+      return { text: "Před " + formatuj(a) + ":", vysledek: formatuj(a - 1) };
+    }
+    return { text: "Po " + formatuj(a) + ":", vysledek: formatuj(a + 1) };
+  }
+
+  // skládání ze tří různých řádů, např. 300 000 + 40 000 + 2
+  const rady = [100000, 10000, 1000, 100, 10, 1];
+  const vybrane = [];
+  while (vybrane.length < 3) {
+    const rad = rady[nahodneCislo(0, rady.length - 1)];
+    if (!vybrane.includes(rad)) vybrane.push(rad);
+  }
+  vybrane.sort(function (x, y) { return y - x; });
+
+  let soucet = 0;
+  const casti = vybrane.map(function (rad) {
+    const hodnota = nahodneCislo(1, 9) * rad;
+    soucet += hodnota;
+    return formatuj(hodnota);
+  });
+
+  return {
+    text: casti[0] + "\n+ " + casti[1] + "\n+ " + casti[2] + " =",
+    vysledek: formatuj(soucet)
+  };
+}
+
+// Písemné násobení: cinitel = "jedno" (např. 3 847 · 6) nebo "dvou" (např. 358 · 47)
+function pisemneNasobeni(cinitel) {
+  let a, b, mista;
+  if (cinitel === "jedno") {
+    a = nahodneCislo(100, 9999);
+    b = nahodneCislo(2, 9);
+    mista = 1;
+  } else {
+    a = nahodneCislo(100, 999);
+    b = nahodneCislo(11, 99);
+    mista = 3;   // místo na dva dílčí součiny a výsledek
+  }
+  return {
+    text: formatuj(a) + " · " + b + " =",
+    vysledek: formatuj(a * b),
+    pisemne: { a: a, b: b, znak: "·", mista: mista }
+  };
+}
+
+// Písemné dělení jednomístným číslem, polovina příkladů se zbytkem
+function pisemneDeleni() {
+  const delitel = nahodneCislo(2, 9);
+  const podil = nahodneCislo(100, 2999);
+  const zbytek = Math.random() < 0.5 ? 0 : nahodneCislo(1, delitel - 1);
+  const delenec = delitel * podil + zbytek;
+  return {
+    text: formatuj(delenec) + " : " + delitel + " =",
+    vysledek: formatuj(podil) + (zbytek > 0 ? " zb. " + zbytek : ""),
+    siroka: true
+  };
+}
+
+// Převody jednotek: velká -> malá (3 km = 3 000 m) i malá -> velká (4 000 m = 4 km)
+function jednotky() {
+  const prevody = [
+    ["km", "m", 1000], ["m", "dm", 10], ["m", "cm", 100], ["dm", "cm", 10], ["cm", "mm", 10],
+    ["kg", "g", 1000], ["t", "kg", 1000],
+    ["l", "ml", 1000], ["hl", "l", 100],
+    ["h", "min", 60], ["min", "s", 60]
+  ];
+  const p = prevody[nahodneCislo(0, prevody.length - 1)];
+  const velka = p[0];
+  const mala = p[1];
+  const koef = p[2];
+  const n = nahodneCislo(2, 20);
+
+  if (Math.random() < 0.5) {
+    return { text: n + " " + velka + " =", vysledek: formatuj(n * koef) + " " + mala, jednotka: mala, siroka: true };
+  }
+  return { text: formatuj(n * koef) + " " + mala + " =", vysledek: n + " " + velka, jednotka: velka, siroka: true };
+}
+
+// Obvod čtverce a obdélníku (zadání textem na víc řádků)
+function obvodCtverceObdelniku() {
+  if (Math.random() < 0.5) {
+    const a = nahodneCislo(2, 20);
+    return { text: "Čtverec\na = " + a + " cm\no =", vysledek: (4 * a) + " cm", jednotka: "cm" };
+  }
+  const a = nahodneCislo(3, 20);
+  let b = nahodneCislo(2, 20);
+  while (b === a) { b = nahodneCislo(2, 20); }
+  return {
+    text: "Obdélník\na = " + a + " cm\nb = " + b + " cm\no =",
+    vysledek: (2 * (a + b)) + " cm",
+    jednotka: "cm"
+  };
+}
+
+// Obsah čtverce a obdélníku
+function obsahCtverceObdelniku() {
+  if (Math.random() < 0.5) {
+    const a = nahodneCislo(2, 12);
+    return { text: "Čtverec\na = " + a + " cm\nS =", vysledek: (a * a) + " cm²", jednotka: "cm²" };
+  }
+  const a = nahodneCislo(3, 12);
+  let b = nahodneCislo(2, 12);
+  while (b === a) { b = nahodneCislo(2, 12); }
+  return {
+    text: "Obdélník\na = " + a + " cm\nb = " + b + " cm\nS =",
+    vysledek: (a * b) + " cm²",
+    jednotka: "cm²"
   };
 }
 // Které téma používá který generátor (názvy musí přesně sedět s temata)
@@ -263,7 +409,18 @@ const generatory = {
   "Dělení se zbytkem": deleniSeZbytkem,
   "Zaokrouhlování na stovky": zaokrouhleniNaStovky,
   "Číselný obor 0–1 000": ciselnyObor1000,
-  "Písemné sčítání a odčítání": pisemneScitaniOdcitani
+  "Písemné sčítání a odčítání": pisemneScitaniOdcitani,
+  // 4. ročník
+  "Přirozená čísla do 1 000 000": ciselnyObor1000000,
+  "Zaokrouhlování na tisíce": function () { return zaokrouhleni(1000, 9999); },
+  "Písemné sčítání a odčítání do 1 000 000": function () { return pisemneScitaniOdcitani(1000000); },
+  "Písemné násobení jednomístným číslem": function () { return pisemneNasobeni("jedno"); },
+  "Písemné násobení dvojmístným číslem": function () { return pisemneNasobeni("dvou"); },
+  "Písemné dělení jednomístným číslem": pisemneDeleni,
+  "Jednotky a jejich převody": jednotky,
+  "Obvod čtverce a obdélníku": obvodCtverceObdelniku,
+  "Obsah čtverce a obdélníku": obsahCtverceObdelniku
+};
 };
 
 // ---------- Rámečky ----------
@@ -272,10 +429,11 @@ const generatory = {
 function vytvorPisemne(p) {
   const blok = document.createElement("div");
   blok.className = "pisemne";
+  const vyska = (p.mista || 1) * 1.6;
   blok.innerHTML =
-    '<div class="radek"><span></span><span>' + p.a + '</span></div>' +
-    '<div class="radek"><span>' + p.znak + '</span><span>' + p.b + '</span></div>' +
-    '<div class="misto-vysledku"></div>';
+    '<div class="radek"><span></span><span>' + formatuj(p.a) + '</span></div>' +
+    '<div class="radek"><span>' + p.znak + '</span><span>' + formatuj(p.b) + '</span></div>' +
+    '<div class="misto-vysledku" style="height:' + vyska + 'em"></div>';
   return blok;
 }
 
@@ -292,21 +450,52 @@ function vytvorRamecky(polozky, jeReseni) {
     cislo.textContent = i + 1;
     ramecek.appendChild(cislo);
 
-    if (p.pisemne && !jeReseni) {
-      // písemný příklad: čísla pod sebou
-      ramecek.classList.add("ramecek-pisemne");
-      ramecek.appendChild(vytvorPisemne(p.pisemne));
-    } else {
+    if (jeReseni) {
       const obsah = document.createElement("span");
-      obsah.textContent = jeReseni ? p.vysledek : p.text;
+      obsah.textContent = p.vysledek;
       ramecek.appendChild(obsah);
 
+    } else if (p.pisemne) {
+      ramecek.classList.add("ramecek-pisemne");
+      ramecek.appendChild(vytvorPisemne(p.pisemne));
+
+    } else {
+      // zadání může mít víc řádků (oddělených \n), poslední řádek je ten s linkou
+      const casti = p.text.split("\n");
+      const posledni = casti.pop();
+
+      if (casti.length > 0) {
+        ramecek.classList.add("ramecek-vicerad");
+        const zadani = document.createElement("div");
+        zadani.className = "zadani";
+        zadani.textContent = casti.join("\n");
+        ramecek.appendChild(zadani);
+      }
+
+      const radek = document.createElement("div");
+      radek.className = "radek-odpovedi";
+
+      const obsah = document.createElement("span");
+      obsah.textContent = posledni;
+      radek.appendChild(obsah);
+
       // linka na odpověď všude kromě porovnávání
-      if (!jeReseni && !p.text.includes("○")) {
+      if (!p.text.includes("○")) {
         const mezera = document.createElement("span");
         mezera.className = "mezera";
-        ramecek.appendChild(mezera);
+        if (p.siroka) mezera.classList.add("siroka");
+        radek.appendChild(mezera);
       }
+
+      // jednotka za linkou (např. 3 km = ____ m)
+      if (p.jednotka) {
+        const jednotka = document.createElement("span");
+        jednotka.className = "jednotka";
+        jednotka.textContent = p.jednotka;
+        radek.appendChild(jednotka);
+      }
+
+      ramecek.appendChild(radek);
     }
 
     mrizka.appendChild(ramecek);
