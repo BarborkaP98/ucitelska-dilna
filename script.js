@@ -8,7 +8,7 @@ const temata = {
   "2": [
     "Sčítání a odčítání do 100",
     "Sčítání a odčítání do 100 s přechodem přes desítku",
-    "Násobení a dělení 2, 3, 5, 10";
+    "Násobení a dělení 2, 3, 5, 10",
     "Základní geometrické útvary, přímka a úsečka"
   ],
   "3": [
