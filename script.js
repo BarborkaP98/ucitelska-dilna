@@ -342,7 +342,6 @@ function prizpusobPisma(mrizka) {
 
 const tlacitko = document.getElementById("vygenerovat");
 const vystup = document.getElementById("vystup");
-
 tlacitko.addEventListener("click", function () {
   const generator = generatory[tema.value];
 
@@ -367,8 +366,18 @@ tlacitko.addEventListener("click", function () {
   prizpusobPisma(mrizkaUloh);
 
   const nadpisReseni = document.createElement("h2");
+  nadpisReseni.className = "reseni-nadpis";
   nadpisReseni.textContent = "Řešení";
   vystup.appendChild(nadpisReseni);
 
   vystup.appendChild(vytvorRamecky(priklady, true));
+
+  const tisk = document.createElement("button");
+  tisk.type = "button";
+  tisk.className = "tisk-tlacitko";
+  tisk.textContent = "Vytisknout / uložit jako PDF";
+  tisk.addEventListener("click", function () {
+    window.print();
+  });
+  vystup.appendChild(tisk);
 });
