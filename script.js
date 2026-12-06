@@ -21,13 +21,21 @@ const temata = {
     "Dělení se zbytkem",
     "Zaokrouhlování na stovky",
     "Číselný obor 0–1 000",
-    "Písemné sčítání a odčítání",
+    "Písemné sčítání a odčítání do 1 000",
+    "Písemné sčítání bez přechodu do 1 000",
+    "Písemné sčítání s přechodem do 1 000",
+    "Písemné odčítání bez přechodu do 1 000",
+    "Písemné odčítání s přechodem do 1 000",
     "Základní geometrické konstrukce a měření"
   ],
   "4": [
     "Přirozená čísla do 1 000 000",
     "Zaokrouhlování na tisíce",
     "Písemné sčítání a odčítání do 1 000 000",
+    "Písemné sčítání bez přechodu do 1 000 000",
+    "Písemné sčítání s přechodem do 1 000 000",
+    "Písemné odčítání bez přechodu do 1 000 000",
+    "Písemné odčítání s přechodem do 1 000 000",
     "Písemné násobení jednomístným číslem",
     "Písemné násobení dvojmístným číslem",
     "Písemné dělení jednomístným číslem",
@@ -156,7 +164,7 @@ function porovnavani() {
   let znak = "=";
   if (a < b) znak = "<";
   if (a > b) znak = ">";
-  return { text: a + " ○ " + b, vysledek: znak };
+  return { text: a + " □ " + b, vysledek: znak };
 }
 
 // Násobení: tabulka = pole čísel, z nichž se losuje (např. [2, 3, 5, 10])
@@ -223,7 +231,7 @@ function ciselnyObor1000() {
     let znak = "=";
     if (a < b) znak = "<";
     if (a > b) znak = ">";
-    return { text: a + " ○ " + b, vysledek: znak };
+    return { text: a + " □ " + b, vysledek: znak };
   }
 
   if (druh === 2) {
@@ -244,29 +252,64 @@ function ciselnyObor1000() {
     vysledek: s * 100 + d * 10 + j
   };
 }
+// Přechod při písemném sčítání: některý sloupec dá 10 a víc (např. 5 + 7)
+function jePrechodPisemneScitani(a, b) {
+  while (a > 0 || b > 0) {
+    if ((a % 10) + (b % 10) >= 10) return true;
+    a = Math.floor(a / 10);
+    b = Math.floor(b / 10);
+  }
+  return false;
+}
 
-// Písemné sčítání a odčítání (čísla pod sebou); max = 1000 (3. ročník) nebo 1000000 (4. ročník)
-function pisemneScitaniOdcitani(max = 1000) {
+// Přechod při písemném odčítání: v některém sloupci je třeba půjčit (např. 3 − 8)
+function jePrechodPisemneOdcitani(a, b) {
+  while (b > 0) {
+    if ((a % 10) < (b % 10)) return true;
+    a = Math.floor(a / 10);
+    b = Math.floor(b / 10);
+  }
+  return false;
+}
+
+// Písemné sčítání a odčítání (čísla pod sebou)
+// max = 1000 nebo 1000000, operace = "+" nebo "−", prechod = "ano" nebo "ne"
+function pisemneScitaniOdcitani(max, operace, prechod) {
   const dolni = max / 10;
+  let a, b, vysledek;
 
-  if (Math.random() < 0.5) {
-    const a = nahodneCislo(dolni, max - dolni - 1);
-    const b = nahodneCislo(dolni, max - 1 - a);   // součet nikdy nepřekročí max - 1
-    return {
-      text: a + " + " + b + " =",
-      vysledek: formatuj(a + b),
-      pisemne: { a: a, b: b, znak: "+" }
-    };
+  for (let pokus = 0; pokus < 5000; pokus++) {
+    a = nahodneCislo(dolni, max - 1);
+    b = nahodneCislo(dolni, max - 1);
+    let maPrechod;
+
+    if (operace === "+") {
+      if (a + b >= max) continue;
+      vysledek = a + b;
+      maPrechod = jePrechodPisemneScitani(a, b);
+    } else {
+      if (a <= b) continue;
+      vysledek = a - b;
+      maPrechod = jePrechodPisemneOdcitani(a, b);
+    }
+
+    if (maPrechod === (prechod === "ano")) break;
   }
 
-  const a = nahodneCislo(2 * dolni, max - 1);
-  const b = nahodneCislo(dolni, a - 1);           // rozdíl nikdy nevyjde záporný
   return {
-    text: a + " − " + b + " =",
-    vysledek: formatuj(a - b),
-    pisemne: { a: a, b: b, znak: "−" }
+    text: a + " " + operace + " " + b + " =",
+    vysledek: formatuj(vysledek),
+    pisemne: { a: a, b: b, znak: operace }
   };
 }
+
+// Sčítání a odčítání dohromady: náhodně operace, s přechodem i bez
+function pisemneSmisene(max) {
+  const operace = Math.random() < 0.5 ? "+" : "−";
+  const prechod = Math.random() < 0.5 ? "ano" : "ne";
+  return pisemneScitaniOdcitani(max, operace, prechod);
+}
+
 
 // Přirozená čísla do 1 000 000: porovnávání, číslo před a po, skládání z řádů
 function ciselnyObor1000000() {
@@ -278,7 +321,7 @@ function ciselnyObor1000000() {
     let znak = "=";
     if (a < b) znak = "<";
     if (a > b) znak = ">";
-    return { text: formatuj(a) + " ○ " + formatuj(b), vysledek: znak };
+    return { text: formatuj(a) + " □ " + formatuj(b), vysledek: znak };
   }
 
   if (druh === 2) {
@@ -416,12 +459,20 @@ const generatory = {
   "Dělení se zbytkem": deleniSeZbytkem,
   "Zaokrouhlování na stovky": zaokrouhleniNaStovky,
   "Číselný obor 0–1 000": ciselnyObor1000,
-  "Písemné sčítání a odčítání": pisemneScitaniOdcitani,
+    "Písemné sčítání a odčítání do 1 000": function () { return pisemneSmisene(1000); },
+  "Písemné sčítání bez přechodu do 1 000": function () { return pisemneScitaniOdcitani(1000, "+", "ne"); },
+  "Písemné sčítání s přechodem do 1 000": function () { return pisemneScitaniOdcitani(1000, "+", "ano"); },
+  "Písemné odčítání bez přechodu do 1 000": function () { return pisemneScitaniOdcitani(1000, "−", "ne"); },
+  "Písemné odčítání s přechodem do 1 000": function () { return pisemneScitaniOdcitani(1000, "−", "ano"); },
 
   // 4. ročník
   "Přirozená čísla do 1 000 000": ciselnyObor1000000,
   "Zaokrouhlování na tisíce": function () { return zaokrouhleni(1000, 9999); },
-  "Písemné sčítání a odčítání do 1 000 000": function () { return pisemneScitaniOdcitani(1000000); },
+  "Písemné sčítání a odčítání do 1 000 000": function () { return pisemneSmisene(1000000); },
+  "Písemné sčítání bez přechodu do 1 000 000": function () { return pisemneScitaniOdcitani(1000000, "+", "ne"); },
+  "Písemné sčítání s přechodem do 1 000 000": function () { return pisemneScitaniOdcitani(1000000, "+", "ano"); },
+  "Písemné odčítání bez přechodu do 1 000 000": function () { return pisemneScitaniOdcitani(1000000, "−", "ne"); },
+  "Písemné odčítání s přechodem do 1 000 000": function () { return pisemneScitaniOdcitani(1000000, "−", "ano"); },
   "Písemné násobení jednomístným číslem": function () { return pisemneNasobeni("jedno"); },
   "Písemné násobení dvojmístným číslem": function () { return pisemneNasobeni("dvou"); },
   "Písemné dělení jednomístným číslem": pisemneDeleni,
@@ -717,7 +768,14 @@ function slovniDeleniVelka() {
   };
 }
 // ---------- Která slovní úloha patří ke kterému tématu ----------
-
+// Slovní úloha jen na sčítání ("+") nebo jen na odčítání ("−")
+function slovniPodleZnamenka(znak, max, min) {
+  for (let i = 0; i < 100; i++) {
+    const u = slovniScitaniOdcitani(max, min);
+    if (u.vypocet.includes(" " + znak + " ")) return u;
+  }
+  return slovniScitaniOdcitani(max, min);
+}
 // Slovní úlohy: sčítání, odčítání a násobení
 const slovniPodleTematu = {
   "Sčítání a odčítání do 10": function () { return slovniScitaniOdcitaniVice(10); },
@@ -730,8 +788,16 @@ const slovniPodleTematu = {
   "Násobení (celá násobilka)": function () { return slovniNasobeni([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); },
   "Dělení (celá násobilka)": function () { return slovniDeleni([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); },
   "Dělení se zbytkem": slovniDeleniSeZbytkem,
-  "Písemné sčítání a odčítání": function () { return slovniScitaniOdcitaniVice(1000, 100); },
-  "Písemné sčítání a odčítání do 1 000 000": function () { return slovniScitaniOdcitaniVice(1000000, 10000); },
+   "Písemné sčítání a odčítání do 1 000": function () { return slovniScitaniOdcitani(1000, 100); },
+  "Písemné sčítání bez přechodu do 1 000": function () { return slovniPodleZnamenka("+", 1000, 100); },
+  "Písemné sčítání s přechodem do 1 000": function () { return slovniPodleZnamenka("+", 1000, 100); },
+  "Písemné odčítání bez přechodu do 1 000": function () { return slovniPodleZnamenka("−", 1000, 100); },
+  "Písemné odčítání s přechodem do 1 000": function () { return slovniPodleZnamenka("−", 1000, 100); },
+  "Písemné sčítání a odčítání do 1 000 000": function () { return slovniScitaniOdcitani(1000000, 10000); },
+  "Písemné sčítání bez přechodu do 1 000 000": function () { return slovniPodleZnamenka("+", 1000000, 10000); },
+  "Písemné sčítání s přechodem do 1 000 000": function () { return slovniPodleZnamenka("+", 1000000, 10000); },
+  "Písemné odčítání bez přechodu do 1 000 000": function () { return slovniPodleZnamenka("−", 1000000, 10000); },
+  "Písemné odčítání s přechodem do 1 000 000": function () { return slovniPodleZnamenka("−", 1000000, 10000); },
   "Písemné násobení jednomístným číslem": slovniNasobeniVelka,
   "Písemné dělení jednomístným číslem": slovniDeleniVelka
 };
@@ -837,7 +903,7 @@ function vytvorRamecky(polozky, jeReseni) {
       radek.appendChild(obsah);
 
       // linka na odpověď všude kromě porovnávání
-      if (!p.text.includes("○")) {
+      if (!p.text.includes("□")) {
         const mezera = document.createElement("span");
         mezera.className = "mezera";
         if (p.siroka) mezera.classList.add("siroka");
