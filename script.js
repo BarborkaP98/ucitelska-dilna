@@ -66,3 +66,19 @@ const temata = {
     "Finanční matematika"
   ]
 };
+const rocnik = document.getElementById("rocnik");
+const tema = document.getElementById("tema");
+
+function naplnTemata() {
+  tema.innerHTML = "";
+  const seznam = temata[rocnik.value];
+
+  seznam.forEach(function (nazev) {
+    const moznost = document.createElement("option");
+    moznost.textContent = nazev;
+    tema.appendChild(moznost);
+  });
+}
+
+rocnik.addEventListener("change", naplnTemata);
+naplnTemata();
