@@ -45,7 +45,8 @@ const temata = {
     "Zlomky – základní seznámení"
   ],
   "5": [
-    "Početní operace s přirozenými čísly",
+    "Písemné dělení dvojmístným číslem",
+    "Písemné dělení trojmístným číslem",
     "Zlomky a desetinná čísla",
     "Slovní úlohy a praktické využití matematiky",
     "Jednotky a jejich převody",
@@ -252,6 +253,7 @@ function ciselnyObor1000() {
     vysledek: s * 100 + d * 10 + j
   };
 }
+
 // Přechod při písemném sčítání: některý sloupec dá 10 a víc (např. 5 + 7)
 function jePrechodPisemneScitani(a, b) {
   while (a > 0 || b > 0) {
@@ -309,7 +311,6 @@ function pisemneSmisene(max) {
   const prechod = Math.random() < 0.5 ? "ano" : "ne";
   return pisemneScitaniOdcitani(max, operace, prechod);
 }
-
 
 // Přirozená čísla do 1 000 000: porovnávání, číslo před a po, skládání z řádů
 function ciselnyObor1000000() {
@@ -378,6 +379,20 @@ function pisemneDeleni() {
   const delitel = nahodneCislo(2, 9);
   const podil = nahodneCislo(100, 2999);
   const zbytek = Math.random() < 0.5 ? 0 : nahodneCislo(1, delitel - 1);
+  const delenec = delitel * podil + zbytek;
+  return {
+    text: formatuj(delenec) + " : " + delitel + " =",
+    vysledek: formatuj(podil) + (zbytek > 0 ? " zb. " + zbytek : ""),
+    siroka: true
+  };
+}
+
+// Písemné dělení vícemístným dělitelem; polovina příkladů vyjde se zbytkem
+// delitelMin/Max = rozsah dělitele, podilMin/Max = rozsah podílu
+function pisemneDeleniViceMistnym(delitelMin, delitelMax, podilMin, podilMax) {
+  const delitel = nahodneCislo(delitelMin, delitelMax);
+  const podil = nahodneCislo(podilMin, podilMax);
+  const zbytek = Math.random() < 0.5 ? 0 : nahodneCislo(1, delitel - 1);   // zbytek je vždy menší než dělitel
   const delenec = delitel * podil + zbytek;
   return {
     text: formatuj(delenec) + " : " + delitel + " =",
@@ -459,7 +474,7 @@ const generatory = {
   "Dělení se zbytkem": deleniSeZbytkem,
   "Zaokrouhlování na stovky": zaokrouhleniNaStovky,
   "Číselný obor 0–1 000": ciselnyObor1000,
-    "Písemné sčítání a odčítání do 1 000": function () { return pisemneSmisene(1000); },
+  "Písemné sčítání a odčítání do 1 000": function () { return pisemneSmisene(1000); },
   "Písemné sčítání bez přechodu do 1 000": function () { return pisemneScitaniOdcitani(1000, "+", "ne"); },
   "Písemné sčítání s přechodem do 1 000": function () { return pisemneScitaniOdcitani(1000, "+", "ano"); },
   "Písemné odčítání bez přechodu do 1 000": function () { return pisemneScitaniOdcitani(1000, "−", "ne"); },
@@ -478,7 +493,11 @@ const generatory = {
   "Písemné dělení jednomístným číslem": pisemneDeleni,
   "Jednotky a jejich převody": jednotky,
   "Obvod čtverce a obdélníku": obvodCtverceObdelniku,
-  "Obsah čtverce a obdélníku": obsahCtverceObdelniku
+  "Obsah čtverce a obdélníku": obsahCtverceObdelniku,
+
+  // 5. ročník
+  "Písemné dělení dvojmístným číslem": function () { return pisemneDeleniViceMistnym(11, 99, 100, 999); },
+  "Písemné dělení trojmístným číslem": function () { return pisemneDeleniViceMistnym(101, 999, 10, 99); }
 };
 
 // ---------- Slovní úlohy ----------
@@ -633,6 +652,7 @@ function slovniNasobeniVelka() {
     odpoved: "Dohromady je " + sklon(n * k, v) + "."
   };
 }
+
 // ---------- Slovní úlohy na odčítání (další druhy) ----------
 
 // O kolik víc
@@ -767,7 +787,9 @@ function slovniDeleniVelka() {
     odpoved: "V jedné krabici je " + sklon(podil, v) + "."
   };
 }
+
 // ---------- Která slovní úloha patří ke kterému tématu ----------
+
 // Slovní úloha jen na sčítání ("+") nebo jen na odčítání ("−")
 function slovniPodleZnamenka(znak, max, min) {
   for (let i = 0; i < 100; i++) {
@@ -776,7 +798,7 @@ function slovniPodleZnamenka(znak, max, min) {
   }
   return slovniScitaniOdcitani(max, min);
 }
-// Slovní úlohy: sčítání, odčítání a násobení
+
 const slovniPodleTematu = {
   "Sčítání a odčítání do 10": function () { return slovniScitaniOdcitaniVice(10); },
   "Sčítání a odčítání do 20": function () { return slovniScitaniOdcitaniVice(20); },
@@ -788,7 +810,7 @@ const slovniPodleTematu = {
   "Násobení (celá násobilka)": function () { return slovniNasobeni([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); },
   "Dělení (celá násobilka)": function () { return slovniDeleni([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); },
   "Dělení se zbytkem": slovniDeleniSeZbytkem,
-   "Písemné sčítání a odčítání do 1 000": function () { return slovniScitaniOdcitani(1000, 100); },
+  "Písemné sčítání a odčítání do 1 000": function () { return slovniScitaniOdcitani(1000, 100); },
   "Písemné sčítání bez přechodu do 1 000": function () { return slovniPodleZnamenka("+", 1000, 100); },
   "Písemné sčítání s přechodem do 1 000": function () { return slovniPodleZnamenka("+", 1000, 100); },
   "Písemné odčítání bez přechodu do 1 000": function () { return slovniPodleZnamenka("−", 1000, 100); },
