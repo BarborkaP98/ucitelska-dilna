@@ -530,10 +530,6 @@ function slovniUlohaProTema() {
   const f = slovniPodleTematu[tema.value];
   return f ? f() : null;   // pro ostatní témata žádná slovní úloha
 }
-  if (z) return slovniScitaniOdcitani(z[0], z[1]);
-
-  return null;   // pro vyšší ročníky zatím nic
-}
 
 // Vykreslení slovní úlohy: zadání + místo na výpočet a odpověď, nebo řešení
 function vykresliSlovniUlohu(u, jeReseni) {
