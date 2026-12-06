@@ -1,5 +1,7 @@
+// ---------- Témata podle ročníků ----------
+
 const temata = {
- "1": [
+  "1": [
     "Sčítání a odčítání do 10",
     "Sčítání a odčítání do 20",
     "Sčítání a odčítání do 20 s přechodem přes desítku",
@@ -68,6 +70,9 @@ const temata = {
     "Finanční matematika"
   ]
 };
+
+// ---------- Výběr tématu podle ročníku ----------
+
 const rocnik = document.getElementById("rocnik");
 const tema = document.getElementById("tema");
 
@@ -84,6 +89,7 @@ function naplnTemata() {
 
 rocnik.addEventListener("change", naplnTemata);
 naplnTemata();
+
 // ---------- Pomocné funkce ----------
 
 function nahodneCislo(min, max) {
@@ -102,21 +108,21 @@ function jePrechodOdcitani(a, b) {
 
 // ---------- Generátory ----------
 
-// max = horní hranice (10 nebo 20), prechod = "ano" nebo "ne"
-function scitaniOdcitani(max, prechod) {
+// max = horní hranice, prechod = "ano" nebo "ne", min = nejmenší první číslo
+function scitaniOdcitani(max, prechod, min = 1) {
   let a, b, text, vysledek, prechodJe;
 
   for (let pokus = 0; pokus < 1000; pokus++) {
     const scitani = Math.random() < 0.5;
 
     if (scitani) {
-      a = nahodneCislo(1, max - 1);
+      a = nahodneCislo(min, max - 1);
       b = nahodneCislo(1, max - a);
       vysledek = a + b;
       text = a + " + " + b + " =";
       prechodJe = jePrechodScitani(a, b);
     } else {
-      a = nahodneCislo(2, max);
+      a = nahodneCislo(Math.max(2, min), max);
       b = nahodneCislo(1, a - 1);
       vysledek = a - b;
       text = a + " − " + b + " =";
@@ -141,13 +147,80 @@ function porovnavani() {
   return { text: a + " ○ " + b, vysledek: znak };
 }
 
+// Násobení: tabulka = pole čísel, z nichž se losuje (např. [2, 3, 5, 10])
+function nasobeni(tabulka) {
+  const n = tabulka[nahodneCislo(0, tabulka.length - 1)];
+  const k = nahodneCislo(1, 10);
+
+  // pořadí činitelů se losuje, aby se děti učily 3 · 4 i 4 · 3
+  const text = Math.random() < 0.5 ? n + " · " + k + " =" : k + " · " + n + " =";
+  return { text: text, vysledek: n * k };
+}
+
+// Dělení: dělí se číslem z tabulky, výsledek vyjde vždy celé číslo
+function deleni(tabulka) {
+  const n = tabulka[nahodneCislo(0, tabulka.length - 1)];
+  const k = nahodneCislo(1, 10);
+  return { text: (n * k) + " : " + n + " =", vysledek: k };
+}
+
+// Zaokrouhlení na desítky (5 se zaokrouhluje nahoru)
+function zaokrouhleniNaDesitky() {
+  let a;
+  do {
+    a = nahodneCislo(11, 99);
+  } while (a % 10 === 0);   // celé desítky nezaokrouhlujeme
+  return { text: a + " ≈", vysledek: Math.round(a / 10) * 10 };
+}
+
 // Které téma používá který generátor (názvy musí přesně sedět s temata)
 const generatory = {
+  // 1. ročník
   "Sčítání a odčítání do 10": function () { return scitaniOdcitani(10, "ne"); },
   "Sčítání a odčítání do 20": function () { return scitaniOdcitani(20, "ne"); },
   "Sčítání a odčítání do 20 s přechodem přes desítku": function () { return scitaniOdcitani(20, "ano"); },
-  "Porovnávání čísel": porovnavani
+  "Porovnávání čísel": porovnavani,
+
+  // 2. ročník
+  "Sčítání a odčítání do 100": function () { return scitaniOdcitani(100, "ne", 10); },
+  "Sčítání a odčítání do 100 s přechodem přes desítku": function () { return scitaniOdcitani(100, "ano", 10); },
+  "Násobení 2, 3, 5, 10": function () { return nasobeni([2, 3, 5, 10]); },
+  "Dělení 2, 3, 5, 10": function () { return deleni([2, 3, 5, 10]); },
+  "Zaokrouhlování na desítky": zaokrouhleniNaDesitky
 };
+
+// ---------- Rámečky ----------
+
+function vytvorRamecky(polozky, jeReseni) {
+  const mrizka = document.createElement("div");
+  mrizka.className = "mrizka";
+
+  polozky.forEach(function (p, i) {
+    const ramecek = document.createElement("div");
+    ramecek.className = "ramecek";
+
+    const cislo = document.createElement("span");
+    cislo.className = "cislo";
+    cislo.textContent = i + 1;
+
+    const obsah = document.createElement("span");
+    obsah.textContent = jeReseni ? p.vysledek : p.text;
+
+    ramecek.appendChild(cislo);
+    ramecek.appendChild(obsah);
+
+    // místo na odpověď jen u příkladů, které končí = nebo ≈
+    if (!jeReseni && (p.text.endsWith("=") || p.text.endsWith("≈"))) {
+      const mezera = document.createElement("span");
+      mezera.className = "mezera";
+      ramecek.appendChild(mezera);
+    }
+
+    mrizka.appendChild(ramecek);
+  });
+
+  return mrizka;
+}
 
 // ---------- Zobrazení na stránce ----------
 
@@ -173,41 +246,11 @@ tlacitko.addEventListener("click", function () {
   nadpisUloh.textContent = "Příklady";
   vystup.appendChild(nadpisUloh);
 
-vystup.appendChild(vytvorRamecky(priklady, false));
+  vystup.appendChild(vytvorRamecky(priklady, false));
+
   const nadpisReseni = document.createElement("h2");
   nadpisReseni.textContent = "Řešení";
   vystup.appendChild(nadpisReseni);
 
-vystup.appendChild(vytvorRamecky(priklady, true));
+  vystup.appendChild(vytvorRamecky(priklady, true));
 });
-
-function vytvorRamecky(polozky, jeReseni) {
-  const mrizka = document.createElement("div");
-  mrizka.className = "mrizka";
-
-  polozky.forEach(function (p, i) {
-    const ramecek = document.createElement("div");
-    ramecek.className = "ramecek";
-
-    const cislo = document.createElement("span");
-    cislo.className = "cislo";
-    cislo.textContent = i + 1;
-
-    const obsah = document.createElement("span");
-    obsah.textContent = jeReseni ? p.vysledek : p.text;
-
-    ramecek.appendChild(cislo);
-    ramecek.appendChild(obsah);
-
-    // místo na odpověď jen u příkladů, které končí rovnítkem
-    if (!jeReseni && p.text.endsWith("=")) {
-      const mezera = document.createElement("span");
-      mezera.className = "mezera";
-      ramecek.appendChild(mezera);
-    }
-
-    mrizka.appendChild(ramecek);
-  });
-
-  return mrizka;
-}
