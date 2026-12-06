@@ -487,16 +487,80 @@ function slovniScitaniOdcitani(max, min = 1) {
   };
 }
 
-function slovniNasobeni(tabulka) {
-  const o = vyber(osoby);
-  const p = vyber(predmety);
-  const n = vyber(tabulka.filter(function (c) { return c > 1; }));   // kusů v krabici
-  const k = nahodneCislo(2, 10);                                      // počet krabic
+// ---------- Slovní úlohy na násobení ----------
+
+const slovaKrat = ["", "", "dvakrát", "třikrát", "čtyřikrát", "pětkrát", "šestkrát", "sedmkrát", "osmkrát", "devětkrát", "desetkrát"];
+
+// 1) Stejné skupiny
+const skupiny = [
+  { kde: "Na každém talíři", sloveso: "je", vsech: "talířích", vec: ["jablko", "jablka", "jablek"] },
+  { kde: "Na každé polici", sloveso: "stojí", vsech: "policích", vec: ["kniha", "knihy", "knih"] },
+  { kde: "Na každém stole", sloveso: "leží", vsech: "stolech", vec: ["pastelka", "pastelky", "pastelek"] },
+  { kde: "Na každé lavici", sloveso: "sedí", vsech: "lavicích", vec: ["žák", "žáci", "žáků"] }
+];
+
+function nasobeniSkupiny(n, k) {
+  const s = vyber(skupiny);
   return {
-    text: o.jmeno + " má " + sklon(k, ["krabici", "krabice", "krabic"]) + ". V každé krabici je " + sklon(n, p) + ". Kolik jich má celkem?",
+    text: s.kde + " " + s.sloveso + " " + sklon(n, s.vec) + ". Kolik jich " + s.sloveso + " dohromady na " + k + " " + s.vsech + "?",
     vypocet: k + " · " + n + " = " + (k * n),
-    odpoved: o.jmeno + " má celkem " + sklon(k * n, p) + "."
+    odpoved: "Dohromady " + s.sloveso + " " + sklon(k * n, s.vec) + "."
   };
+}
+
+// 2) Cena
+const zbozi = [
+  { nazev: "Zmrzlina", vec: ["zmrzlinu", "zmrzliny", "zmrzlin"] },
+  { nazev: "Rohlík", vec: ["rohlík", "rohlíky", "rohlíků"] },
+  { nazev: "Tužka", vec: ["tužku", "tužky", "tužek"] },
+  { nazev: "Lízátko", vec: ["lízátko", "lízátka", "lízátek"] }
+];
+
+function nasobeniCena(n, k) {
+  const z = vyber(zbozi);
+  return {
+    text: z.nazev + " stojí " + n + " Kč. Kolik korun zaplatíme za " + sklon(k, z.vec) + "?",
+    vypocet: k + " · " + n + " = " + (k * n),
+    odpoved: "Za " + sklon(k, z.vec) + " zaplatíme " + (k * n) + " Kč."
+  };
+}
+
+// 3) Kolikrát víc
+function nasobeniKolikrat(n, k) {
+  const o1 = vyber(osoby);
+  let o2 = vyber(osoby);
+  while (o2.jmeno === o1.jmeno) { o2 = vyber(osoby); }
+  const p = vyber(predmety);
+  return {
+    text: o1.jmeno + " má " + sklon(n, p) + ". " + o2.jmeno + " jich má " + slovaKrat[k] + " víc. Kolik " + p[2] + " má " + o2.jmeno + "?",
+    vypocet: n + " · " + k + " = " + (n * k),
+    odpoved: o2.jmeno + " má " + sklon(n * k, p) + "."
+  };
+}
+
+// 4) Dny
+const cinnosti = [
+  { sloveso: "čte", vysledek: "přečte", vec: ["stranu", "strany", "stran"] },
+  { sloveso: "sbírá", vysledek: "nasbírá", vec: ["známku", "známky", "známek"] }
+];
+
+function nasobeniDny(n, k) {
+  const o = vyber(osoby);
+  const c = vyber(cinnosti);
+  const dny = ["den", "dny", "dní"];
+  return {
+    text: o.jmeno + " " + c.sloveso + " každý den " + sklon(n, c.vec) + ". Kolik " + c.vec[2] + " " + c.vysledek + " " + o.jmeno + " za " + sklon(k, dny) + "?",
+    vypocet: k + " · " + n + " = " + (k * n),
+    odpoved: "Za " + sklon(k, dny) + " " + c.vysledek + " " + o.jmeno + " " + sklon(k * n, c.vec) + "."
+  };
+}
+
+// Hlavní funkce: z tabulky se vybere číslo z násobilky a náhodně jeden z druhů úloh
+function slovniNasobeni(tabulka) {
+  const n = vyber(tabulka.filter(function (c) { return c > 1; }));
+  const k = nahodneCislo(2, 10);
+  const druhy = [nasobeniSkupiny, nasobeniCena, nasobeniKolikrat, nasobeniDny];
+  return vyber(druhy)(n, k);
 }
 
 function slovniDeleni(tabulka) {
@@ -522,6 +586,8 @@ const slovniPodleTematu = {
   "Sčítání a odčítání do 20 s přechodem přes desítku": function () { return slovniScitaniOdcitani(20); },
   "Sčítání a odčítání do 100": function () { return slovniScitaniOdcitani(100, 10); },
   "Sčítání a odčítání do 100 s přechodem přes desítku": function () { return slovniScitaniOdcitani(100, 10); },
+  "Násobení 2, 3, 5, 10": function () { return slovniNasobeni([2, 3, 5, 10]); },
+  "Násobení (celá násobilka)": function () { return slovniNasobeni([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); },
   "Písemné sčítání a odčítání": function () { return slovniScitaniOdcitani(1000, 100); },
   "Písemné sčítání a odčítání do 1 000 000": function () { return slovniScitaniOdcitani(1000000, 10000); }
 };
