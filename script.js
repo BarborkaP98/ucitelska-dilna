@@ -422,6 +422,156 @@ const generatory = {
   "Obvod čtverce a obdélníku": obvodCtverceObdelniku,
   "Obsah čtverce a obdélníku": obsahCtverceObdelniku
 };
+// ---------- Slovní úlohy ----------
+
+// k = koncovka minulého času: "měl" + "" nebo "měl" + "a"
+const osoby = [
+  { jmeno: "Lukáš", k: "" }, { jmeno: "Bára", k: "a" },
+  { jmeno: "Martin", k: "" }, { jmeno: "Kačka", k: "a" },
+  { jmeno: "Petr", k: "" }, { jmeno: "Anička", k: "a" },
+  { jmeno: "František", k: "" }, { jmeno: "Maruška", k: "a" }
+];
+
+// tvary: 1 (4. pád), 2–4, 5 a více
+const predmety = [
+  ["jablko", "jablka", "jablek"],
+  ["autíčko", "autíčka", "autíček"],
+  ["nálepku", "nálepky", "nálepek"],
+  ["pastelku", "pastelky", "pastelek"],
+  ["bonbon", "bonbony", "bonbonů"],
+  ["sešit", "sešity", "sešitů"],
+  ["kytka", "kytky", "kytek"]
+];
+
+function vyber(pole) {
+  return pole[nahodneCislo(0, pole.length - 1)];
+}
+
+// Správný tvar podstatného jména: 1 jablko, 3 jablka, 5 jablek
+function sklon(n, tvary) {
+  const cislo = formatuj(n);
+  if (n === 1) return cislo + " " + tvary[0];
+  if (n >= 2 && n <= 4) return cislo + " " + tvary[1];
+  return cislo + " " + tvary[2];
+}
+
+// Sčítání nebo odčítání; min = nejmenší povolené číslo v zadání
+function slovniScitaniOdcitani(max, min = 1) {
+  const o = vyber(osoby);
+  const p = vyber(predmety);
+
+  if (Math.random() < 0.5) {
+    const a = nahodneCislo(min, max - min);
+    const b = nahodneCislo(min, max - a);
+    return {
+      text: o.jmeno + " měl" + o.k + " " + sklon(a, p) + ". Dostal" + o.k + " ještě " + sklon(b, p) + ". Kolik jich má teď?",
+      vypocet: formatuj(a) + " + " + formatuj(b) + " = " + formatuj(a + b),
+      odpoved: o.jmeno + " má teď " + sklon(a + b, p) + "."
+    };
+  }
+
+  const a = nahodneCislo(2 * min, max);
+  const b = nahodneCislo(min, a - min);
+  return {
+    text: o.jmeno + " měl" + o.k + " " + sklon(a, p) + ". Rozdal" + o.k + " " + sklon(b, p) + ". Kolik jich teď má?",
+    vypocet: formatuj(a) + " − " + formatuj(b) + " = " + formatuj(a - b),
+    odpoved: o.jmeno + " má teď " + sklon(a - b, p) + "."
+  };
+}
+
+function slovniNasobeni(tabulka) {
+  const o = vyber(osoby);
+  const p = vyber(predmety);
+  const n = vyber(tabulka.filter(function (c) { return c > 1; }));   // kusů v krabici
+  const k = nahodneCislo(2, 10);                                      // počet krabic
+  return {
+    text: o.jmeno + " má " + sklon(k, ["krabici", "krabice", "krabic"]) + ". V každé krabici je " + sklon(n, p) + ". Kolik jich má celkem?",
+    vypocet: k + " · " + n + " = " + (k * n),
+    odpoved: o.jmeno + " má celkem " + sklon(k * n, p) + "."
+  };
+}
+
+function slovniDeleni(tabulka) {
+  const o = vyber(osoby);
+  const p = vyber(predmety);
+  const d = vyber(tabulka.filter(function (c) { return c > 1; }));   // počet kamarádů
+  const podil = nahodneCislo(2, 10);
+  const celkem = d * podil;
+  return {
+    text: o.jmeno + " měl" + o.k + " " + sklon(celkem, p) + ". Rozdělil" + o.k + " je rovným dílem pro " + sklon(d, ["kamaráda", "kamarády", "kamarádů"]) + ". Kolik jich dostal každý?",
+    vypocet: celkem + " : " + d + " = " + podil,
+    odpoved: "Každý dostal " + sklon(podil, p) + "."
+  };
+}
+
+// Která slovní úloha patří ke kterému tématu
+const celaNasobilka = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+const slovniPodleTematu = {
+  "Sčítání a odčítání do 10": function () { return slovniScitaniOdcitani(10); },
+  "Sčítání a odčítání do 20": function () { return slovniScitaniOdcitani(20); },
+  "Sčítání a odčítání do 20 s přechodem přes desítku": function () { return slovniScitaniOdcitani(20); },
+  "Sčítání a odčítání do 100": function () { return slovniScitaniOdcitani(100, 10); },
+  "Sčítání a odčítání do 100 s přechodem přes desítku": function () { return slovniScitaniOdcitani(100, 10); },
+  "Násobení 2, 3, 5, 10": function () { return slovniNasobeni([2, 3, 5, 10]); },
+  "Dělení 2, 3, 5, 10": function () { return slovniDeleni([2, 3, 5, 10]); },
+  "Násobení (celá násobilka)": function () { return slovniNasobeni(celaNasobilka); },
+  "Dělení (celá násobilka)": function () { return slovniDeleni(celaNasobilka); },
+  "Písemné sčítání a odčítání": function () { return slovniScitaniOdcitani(1000, 100); },
+  "Písemné sčítání a odčítání do 1 000 000": function () { return slovniScitaniOdcitani(1000000, 10000); }
+};
+
+// Záloha pro témata bez vlastní slovní úlohy: sčítání/odčítání podle ročníku [max, min]
+const zalohaPodleRocniku = { "1": [20, 1], "2": [100, 10], "3": [1000, 100], "4": [100000, 10000] };
+
+function slovniUlohaProTema() {
+  const f = slovniPodleTematu[tema.value];
+  if (f) return f();
+
+  const z = zalohaPodleRocniku[rocnik.value];
+  if (z) return slovniScitaniOdcitani(z[0], z[1]);
+
+  return null;   // pro vyšší ročníky zatím nic
+}
+
+// Vykreslení slovní úlohy: zadání + místo na výpočet a odpověď, nebo řešení
+function vykresliSlovniUlohu(u, jeReseni) {
+  const box = document.createElement("div");
+  box.className = "slovni-uloha";
+
+  const nadpis = document.createElement("div");
+  nadpis.className = "su-nadpis";
+  nadpis.textContent = jeReseni ? "Slovní úloha – řešení" : "Slovní úloha (2 body)";
+  box.appendChild(nadpis);
+
+  if (jeReseni) {
+    const vypocet = document.createElement("p");
+    vypocet.textContent = "Výpočet: " + u.vypocet;
+    box.appendChild(vypocet);
+
+    const odpoved = document.createElement("p");
+    odpoved.textContent = "Odpověď: " + u.odpoved;
+    box.appendChild(odpoved);
+    return box;
+  }
+
+  const zadani = document.createElement("p");
+  zadani.className = "su-zadani";
+  zadani.textContent = u.text;
+  box.appendChild(zadani);
+
+  const vypocet = document.createElement("div");
+  vypocet.className = "su-vypocet";
+  vypocet.textContent = "Výpočet:";
+  box.appendChild(vypocet);
+
+  const odpoved = document.createElement("div");
+  odpoved.className = "su-odpoved";
+  odpoved.innerHTML = 'Odpověď: <span class="linka siroka"></span>';
+  box.appendChild(odpoved);
+
+  return box;
+}
 // ---------- Rámečky ----------
 
 // Čísla pod sebou: řádek s prvním číslem, řádek se znaménkem a druhým číslem, místo na výsledek
@@ -530,6 +680,8 @@ function prizpusobPisma(mrizka) {
 
 const tlacitko = document.getElementById("vygenerovat");
 const vystup = document.getElementById("vystup");
+const material = document.getElementById("material");
+
 tlacitko.addEventListener("click", function () {
   const generator = generatory[tema.value];
 
@@ -540,20 +692,27 @@ tlacitko.addEventListener("click", function () {
     return;
   }
 
-    const pocet = Number(document.getElementById("pocet").value);
+  const jeTest = material.value === "test";
+  const pocet = Number(document.getElementById("pocet").value);
+
   const priklady = [];
   for (let i = 0; i < pocet; i++) {
     priklady.push(generator());
   }
 
-   // hlavička listu: na obrazovce je vidět nadpis, při tisku i jméno a datum
+  const slovni = jeTest ? slovniUlohaProTema() : null;
+  const bodu = pocet + (slovni ? 2 : 0);
+
+  // hlavička: na obrazovce je vidět nadpis, při tisku i jméno, třída, datum a body
   const hlavicka = document.createElement("div");
   hlavicka.className = "hlavicka-listu";
   hlavicka.innerHTML =
-    '<h2>' + tema.value + '</h2>' +
+    '<h2>' + (jeTest ? "Test: " : "") + tema.value + '</h2>' +
     '<div class="jmeno-radek">' +
       '<span>Jméno: <span class="linka"></span></span>' +
+      (jeTest ? '<span>Třída: <span class="linka kratka"></span></span>' : '') +
       '<span>Datum: <span class="linka kratka"></span></span>' +
+      (jeTest ? '<span>Body: <span class="linka kratka"></span> / ' + bodu + '</span>' : '') +
     '</div>';
   vystup.appendChild(hlavicka);
 
@@ -561,12 +720,20 @@ tlacitko.addEventListener("click", function () {
   vystup.appendChild(mrizkaUloh);
   prizpusobPisma(mrizkaUloh);
 
+  if (slovni) {
+    vystup.appendChild(vykresliSlovniUlohu(slovni, false));
+  }
+
   const nadpisReseni = document.createElement("h2");
   nadpisReseni.className = "reseni-nadpis";
-  nadpisReseni.textContent = "Řešení";
+  nadpisReseni.textContent = "Řešení: " + tema.value;
   vystup.appendChild(nadpisReseni);
 
   vystup.appendChild(vytvorRamecky(priklady, true));
+
+  if (slovni) {
+    vystup.appendChild(vykresliSlovniUlohu(slovni, true));
+  }
 
   const tisk = document.createElement("button");
   tisk.type = "button";
@@ -575,5 +742,7 @@ tlacitko.addEventListener("click", function () {
   tisk.addEventListener("click", function () {
     window.print();
   });
+  vystup.appendChild(tisk);
+});
   vystup.appendChild(tisk);
 });
