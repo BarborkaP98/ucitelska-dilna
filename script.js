@@ -16,10 +16,12 @@ const temata = {
     "Základní geometrické útvary, přímka a úsečka"
   ],
   "3": [
+    "Násobení (celá násobilka)",
+    "Dělení (celá násobilka)",
+    "Dělení se zbytkem",
+    "Zaokrouhlování na stovky",
     "Číselný obor 0–1 000",
     "Písemné sčítání a odčítání",
-    "Násobení a dělení, dělení se zbytkem",
-    "Slovní úlohy a početní operace",
     "Základní geometrické konstrukce a měření"
   ],
   "4": [
@@ -172,7 +174,23 @@ function zaokrouhleniNaDesitky() {
   } while (a % 10 === 0);   // celé desítky nezaokrouhlujeme
   return { text: a + " ≈", vysledek: Math.round(a / 10) * 10 };
 }
+// Dělení se zbytkem: příklad se sestavuje pozpátku, aby zbytek vyšel vždy
+function deleniSeZbytkem() {
+  const delitel = nahodneCislo(2, 9);
+  const podil = nahodneCislo(1, 9);
+  const zbytek = nahodneCislo(1, delitel - 1);
+  const delenec = delitel * podil + zbytek;
+  return { text: delenec + " : " + delitel + " =", vysledek: podil + " zb. " + zbytek };
+}
 
+// Zaokrouhlení na stovky (50 se zaokrouhluje nahoru)
+function zaokrouhleniNaStovky() {
+  let a;
+  do {
+    a = nahodneCislo(101, 999);
+  } while (a % 100 === 0);
+  return { text: a + " ≈", vysledek: Math.round(a / 100) * 100 };
+}
 // Které téma používá který generátor (názvy musí přesně sedět s temata)
 const generatory = {
   // 1. ročník
@@ -186,7 +204,12 @@ const generatory = {
   "Sčítání a odčítání do 100 s přechodem přes desítku": function () { return scitaniOdcitani(100, "ano", 10); },
   "Násobení 2, 3, 5, 10": function () { return nasobeni([2, 3, 5, 10]); },
   "Dělení 2, 3, 5, 10": function () { return deleni([2, 3, 5, 10]); },
-  "Zaokrouhlování na desítky": zaokrouhleniNaDesitky
+  "Zaokrouhlování na desítky": zaokrouhleniNaDesitky,
+   // 3. ročník
+  "Násobení (celá násobilka)": function () { return nasobeni([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); },
+  "Dělení (celá násobilka)": function () { return deleni([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); },
+  "Dělení se zbytkem": deleniSeZbytkem,
+  "Zaokrouhlování na stovky": zaokrouhleniNaStovky
 };
 
 // ---------- Rámečky ----------
