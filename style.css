@@ -141,21 +141,53 @@ button:active {
   padding-top: 28px;
 }
 
+/* Písemné počítání: jeden sdílený sloupec pro čísla, ať se vejde i šestimístné číslo */
 .pisemne {
-  min-width: 5em;
+  display: inline-grid;
+  grid-template-columns: 1.2em auto;
+  align-items: baseline;
   font-variant-numeric: tabular-nums;
 }
 
 .pisemne .radek {
-  display: flex;
-  justify-content: space-between;
-  gap: 0.6em;
+  display: contents;
+}
+
+.pisemne .radek span:last-child {
+  text-align: right;
 }
 
 .misto-vysledku {
+  grid-column: 1 / -1;
   border-top: 2px solid var(--text-karty);
   height: 1.6em;
   margin-top: 4px;
+}
+
+/* Řádek s odpovědí a víceřádková zadání */
+.radek-odpovedi {
+  display: flex;
+  align-items: baseline;
+  white-space: nowrap;
+}
+
+.ramecek-vicerad {
+  flex-direction: column;
+  align-items: center;
+}
+
+.zadani {
+  white-space: pre-line;
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.mezera.siroka {
+  width: 6em;
+}
+
+.jednotka {
+  margin-left: 0.3em;
 }
 .tisk-tlacitko {
   margin-top: 10px;
