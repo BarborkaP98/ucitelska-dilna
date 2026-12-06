@@ -191,6 +191,38 @@ function zaokrouhleniNaStovky() {
   } while (a % 100 === 0);
   return { text: a + " ≈", vysledek: Math.round(a / 100) * 100 };
 }
+// Číselný obor do 1 000: každý příklad je náhodně jednoho ze tří druhů
+function ciselnyObor1000() {
+  const druh = nahodneCislo(1, 3);
+
+  if (druh === 1) {
+    // porovnávání; druhé číslo je často blízko prvnímu, ať to není moc snadné
+    const a = nahodneCislo(100, 999);
+    const b = Math.random() < 0.5 ? nahodneCislo(100, 999) : a + nahodneCislo(-20, 20);
+    let znak = "=";
+    if (a < b) znak = "<";
+    if (a > b) znak = ">";
+    return { text: a + " ○ " + b, vysledek: znak };
+  }
+
+  if (druh === 2) {
+    // číslo před a po
+    const a = nahodneCislo(101, 998);
+    if (Math.random() < 0.5) {
+      return { text: "Před " + a + ":", vysledek: a - 1 };
+    }
+    return { text: "Po " + a + ":", vysledek: a + 1 };
+  }
+
+  // skládání čísla ze stovek, desítek a jednotek
+  const s = nahodneCislo(1, 9);
+  const d = nahodneCislo(0, 9);
+  const j = nahodneCislo(0, 9);
+  return {
+    text: (s * 100) + " + " + (d * 10) + " + " + j + " =",
+    vysledek: s * 100 + d * 10 + j
+  };
+}
 // Které téma používá který generátor (názvy musí přesně sedět s temata)
 const generatory = {
   // 1. ročník
@@ -209,7 +241,8 @@ const generatory = {
   "Násobení (celá násobilka)": function () { return nasobeni([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); },
   "Dělení (celá násobilka)": function () { return deleni([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); },
   "Dělení se zbytkem": deleniSeZbytkem,
-  "Zaokrouhlování na stovky": zaokrouhleniNaStovky
+  "Zaokrouhlování na stovky": zaokrouhleniNaStovky,
+  "Číselný obor 0–1 000": ciselnyObor1000
 };
 
 // ---------- Rámečky ----------
@@ -233,7 +266,7 @@ function vytvorRamecky(polozky, jeReseni) {
     ramecek.appendChild(obsah);
 
     // místo na odpověď jen u příkladů, které končí = nebo ≈
-    if (!jeReseni && (p.text.endsWith("=") || p.text.endsWith("≈"))) {
+   if (!jeReseni && !p.text.includes("○")) {
       const mezera = document.createElement("span");
       mezera.className = "mezera";
       ramecek.appendChild(mezera);
