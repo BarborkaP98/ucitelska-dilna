@@ -502,7 +502,7 @@ const skupiny = [
 function nasobeniSkupiny(n, k) {
   const s = vyber(skupiny);
   return {
-    text: s.kde + " " + s.sloveso + " " + sklon(n, s.vec) + ". Kolik jich " + s.sloveso + " dohromady na " + k + " " + s.vsech + "?",
+    text: s.kde + " " + s.sloveso + " " + sklon(n, s.vec) + ". Kolik jich je dohromady na " + k + " " + s.vsech + "?",
     vypocet: k + " · " + n + " = " + (k * n),
     odpoved: "Dohromady " + s.sloveso + " " + sklon(k * n, s.vec) + "."
   };
@@ -563,23 +563,29 @@ function slovniNasobeni(tabulka) {
   return vyber(druhy)(n, k);
 }
 
-function slovniDeleni(tabulka) {
-  const o = vyber(osoby);
-  const p = vyber(predmety);
-  const d = vyber(tabulka.filter(function (c) { return c > 1; }));   // počet kamarádů
-  const podil = nahodneCislo(2, 10);
-  const celkem = d * podil;
+// ---------- Slovní úloha na násobení pro 4. ročník (velká čísla) ----------
+
+const velkeVeci = [
+  ["šroub", "šrouby", "šroubů"],
+  ["cihla", "cihly", "cihel"],
+  ["knoflík", "knoflíky", "knoflíků"],
+  ["korálek", "korálky", "korálků"]
+];
+
+function slovniNasobeniVelka() {
+  const n = nahodneCislo(120, 999);   // kusů v jedné krabici
+  const k = nahodneCislo(2, 9);       // počet krabic
+  const v = vyber(velkeVeci);
   return {
-    text: o.jmeno + " měl" + o.k + " " + sklon(celkem, p) + ". Rozdělil" + o.k + " je rovným dílem pro " + sklon(d, ["kamaráda", "kamarády", "kamarádů"]) + ". Kolik jich dostal každý?",
-    vypocet: celkem + " : " + d + " = " + podil,
-    odpoved: "Každý dostal " + sklon(podil, p) + "."
+    text: "V jedné krabici je " + sklon(n, v) + ". Kolik " + v[2] + " je dohromady v " + k + " krabicích?",
+    vypocet: formatuj(n) + " · " + k + " = " + formatuj(n * k),
+    odpoved: "Dohromady je " + sklon(n * k, v) + "."
   };
 }
 
-// Která slovní úloha patří ke kterému tématu
-const celaNasobilka = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+// ---------- Která slovní úloha patří ke kterému tématu ----------
 
-// Slovní úlohy jsou jen u témat sčítání a odčítání
+// Slovní úlohy: sčítání, odčítání a násobení
 const slovniPodleTematu = {
   "Sčítání a odčítání do 10": function () { return slovniScitaniOdcitani(10); },
   "Sčítání a odčítání do 20": function () { return slovniScitaniOdcitani(20); },
@@ -589,7 +595,8 @@ const slovniPodleTematu = {
   "Násobení 2, 3, 5, 10": function () { return slovniNasobeni([2, 3, 5, 10]); },
   "Násobení (celá násobilka)": function () { return slovniNasobeni([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); },
   "Písemné sčítání a odčítání": function () { return slovniScitaniOdcitani(1000, 100); },
-  "Písemné sčítání a odčítání do 1 000 000": function () { return slovniScitaniOdcitani(1000000, 10000); }
+  "Písemné sčítání a odčítání do 1 000 000": function () { return slovniScitaniOdcitani(1000000, 10000); },
+  "Písemné násobení jednomístným číslem": slovniNasobeniVelka
 };
 
 function slovniUlohaProTema() {
@@ -771,7 +778,7 @@ tlacitko.addEventListener("click", function () {
   // hlavička: na obrazovce je vidět nadpis, při tisku i jméno, třída, datum a body
   const hlavicka = document.createElement("div");
   hlavicka.className = "hlavicka-listu";
-    hlavicka.innerHTML =
+  hlavicka.innerHTML =
     '<h2>' + (jeTest ? "Test: " : "") + tema.value + '</h2>' +
     '<div class="jmeno-radek">' +
       (jeTest
