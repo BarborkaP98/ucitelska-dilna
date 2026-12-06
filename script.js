@@ -103,6 +103,11 @@ function nahodneCislo(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
+// Zapíše číslo s mezerami po tisících: 345678 -> 345 678
+function formatuj(cislo) {
+  return String(cislo).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0");
+}
+
 // Sčítání: přechod nastává, když jednotky dají víc než 10 (8 + 5, 7 + 6)
 function jePrechodScitani(a, b) {
   return (a % 10) + (b % 10) > 10;
@@ -179,6 +184,7 @@ function zaokrouhleniNaDesitky() {
   } while (a % 10 === 0);   // celé desítky nezaokrouhlujeme
   return { text: a + " ≈", vysledek: Math.round(a / 10) * 10 };
 }
+
 // Dělení se zbytkem: příklad se sestavuje pozpátku, aby zbytek vyšel vždy
 function deleniSeZbytkem() {
   const delitel = nahodneCislo(2, 9);
@@ -196,6 +202,7 @@ function zaokrouhleniNaStovky() {
   } while (a % 100 === 0);
   return { text: a + " ≈", vysledek: Math.round(a / 100) * 100 };
 }
+
 // Zaokrouhlení na zadaný řád (10, 100, 1000, ...). Polovina se zaokrouhluje nahoru.
 function zaokrouhleni(rad, max) {
   let a;
@@ -204,6 +211,7 @@ function zaokrouhleni(rad, max) {
   } while (a % rad === 0);
   return { text: a + " ≈", vysledek: Math.round(a / rad) * rad };
 }
+
 // Číselný obor do 1 000: každý příklad je náhodně jednoho ze tří druhů
 function ciselnyObor1000() {
   const druh = nahodneCislo(1, 3);
@@ -236,12 +244,20 @@ function ciselnyObor1000() {
     vysledek: s * 100 + d * 10 + j
   };
 }
+
 // Písemné sčítání a odčítání (čísla pod sebou); max = 1000 (3. ročník) nebo 1000000 (4. ročník)
 function pisemneScitaniOdcitani(max = 1000) {
   const dolni = max / 10;
 
   if (Math.random() < 0.5) {
-   
+    const a = nahodneCislo(dolni, max - dolni - 1);
+    const b = nahodneCislo(dolni, max - 1 - a);   // součet nikdy nepřekročí max - 1
+    return {
+      text: a + " + " + b + " =",
+      vysledek: formatuj(a + b),
+      pisemne: { a: a, b: b, znak: "+" }
+    };
+  }
 
   const a = nahodneCislo(2 * dolni, max - 1);
   const b = nahodneCislo(dolni, a - 1);           // rozdíl nikdy nevyjde záporný
@@ -250,18 +266,6 @@ function pisemneScitaniOdcitani(max = 1000) {
     vysledek: formatuj(a - b),
     pisemne: { a: a, b: b, znak: "−" }
   };
-}
-  const a = nahodneCislo(200, 999);
-  const b = nahodneCislo(100, a - 1);       // rozdíl nikdy nevyjde záporný
-  return {
-    text: a + " − " + b + " =",
-    vysledek: a - b,
-    pisemne: { a: a, b: b, znak: "−" }
-  };
-}
-// Zapíše číslo s mezerami po tisících: 345678 -> 345 678
-function formatuj(cislo) {
-  return String(cislo).replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0");
 }
 
 // Přirozená čísla do 1 000 000: porovnávání, číslo před a po, skládání z řádů
@@ -390,6 +394,7 @@ function obsahCtverceObdelniku() {
     jednotka: "cm²"
   };
 }
+
 // Které téma používá který generátor (názvy musí přesně sedět s temata)
 const generatory = {
   // 1. ročník
@@ -404,13 +409,15 @@ const generatory = {
   "Násobení 2, 3, 5, 10": function () { return nasobeni([2, 3, 5, 10]); },
   "Dělení 2, 3, 5, 10": function () { return deleni([2, 3, 5, 10]); },
   "Zaokrouhlování na desítky": zaokrouhleniNaDesitky,
-   // 3. ročník
+
+  // 3. ročník
   "Násobení (celá násobilka)": function () { return nasobeni([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); },
   "Dělení (celá násobilka)": function () { return deleni([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); },
   "Dělení se zbytkem": deleniSeZbytkem,
   "Zaokrouhlování na stovky": zaokrouhleniNaStovky,
   "Číselný obor 0–1 000": ciselnyObor1000,
   "Písemné sčítání a odčítání": pisemneScitaniOdcitani,
+
   // 4. ročník
   "Přirozená čísla do 1 000 000": ciselnyObor1000000,
   "Zaokrouhlování na tisíce": function () { return zaokrouhleni(1000, 9999); },
@@ -422,6 +429,7 @@ const generatory = {
   "Obvod čtverce a obdélníku": obvodCtverceObdelniku,
   "Obsah čtverce a obdélníku": obsahCtverceObdelniku
 };
+
 // ---------- Slovní úlohy ----------
 
 // k = koncovka minulého času: "měl" + "" nebo "měl" + "a"
@@ -440,7 +448,7 @@ const predmety = [
   ["pastelku", "pastelky", "pastelek"],
   ["bonbon", "bonbony", "bonbonů"],
   ["sešit", "sešity", "sešitů"],
-  ["kytka", "kytky", "kytek"]
+  ["kytku", "kytky", "kytek"]
 ];
 
 function vyber(pole) {
@@ -572,6 +580,7 @@ function vykresliSlovniUlohu(u, jeReseni) {
 
   return box;
 }
+
 // ---------- Rámečky ----------
 
 // Čísla pod sebou: řádek s prvním číslem, řádek se znaménkem a druhým číslem, místo na výsledek
@@ -676,6 +685,7 @@ function prizpusobPisma(mrizka) {
     r.style.fontSize = nejmensi + "px";
   });
 }
+
 // ---------- Zobrazení na stránce ----------
 
 const tlacitko = document.getElementById("vygenerovat");
@@ -742,7 +752,5 @@ tlacitko.addEventListener("click", function () {
   tisk.addEventListener("click", function () {
     window.print();
   });
-  vystup.appendChild(tisk);
-});
   vystup.appendChild(tisk);
 });
