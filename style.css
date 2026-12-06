@@ -157,3 +157,41 @@ button:active {
   height: 1.6em;
   margin-top: 4px;
 }
+.tisk-tlacitko {
+  margin-top: 10px;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 15mm;
+  }
+
+  body {
+    background: white;
+    color: black;
+    padding: 0;
+  }
+
+  h1,
+  form,
+  .tisk-tlacitko {
+    display: none;
+  }
+
+  #vystup {
+    background: none;
+    box-shadow: none;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .ramecek {
+    break-inside: avoid;
+  }
+
+  .reseni-nadpis {
+    break-before: page;
+  }
+}
