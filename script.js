@@ -223,6 +223,26 @@ function ciselnyObor1000() {
     vysledek: s * 100 + d * 10 + j
   };
 }
+// Písemné sčítání a odčítání do 1 000 (čísla pod sebou)
+function pisemneScitaniOdcitani() {
+  if (Math.random() < 0.5) {
+    const a = nahodneCislo(100, 899);
+    const b = nahodneCislo(100, 999 - a);   // součet nikdy nepřekročí 999
+    return {
+      text: a + " + " + b + " =",
+      vysledek: a + b,
+      pisemne: { a: a, b: b, znak: "+" }
+    };
+  }
+
+  const a = nahodneCislo(200, 999);
+  const b = nahodneCislo(100, a - 1);       // rozdíl nikdy nevyjde záporný
+  return {
+    text: a + " − " + b + " =",
+    vysledek: a - b,
+    pisemne: { a: a, b: b, znak: "−" }
+  };
+}
 // Které téma používá který generátor (názvy musí přesně sedět s temata)
 const generatory = {
   // 1. ročník
@@ -242,10 +262,22 @@ const generatory = {
   "Dělení (celá násobilka)": function () { return deleni([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); },
   "Dělení se zbytkem": deleniSeZbytkem,
   "Zaokrouhlování na stovky": zaokrouhleniNaStovky,
-  "Číselný obor 0–1 000": ciselnyObor1000
+  "Číselný obor 0–1 000": ciselnyObor1000,
+  "Písemné sčítání a odčítání": pisemneScitaniOdcitani
 };
 
 // ---------- Rámečky ----------
+
+// Čísla pod sebou: řádek s prvním číslem, řádek se znaménkem a druhým číslem, místo na výsledek
+function vytvorPisemne(p) {
+  const blok = document.createElement("div");
+  blok.className = "pisemne";
+  blok.innerHTML =
+    '<div class="radek"><span></span><span>' + p.a + '</span></div>' +
+    '<div class="radek"><span>' + p.znak + '</span><span>' + p.b + '</span></div>' +
+    '<div class="misto-vysledku"></div>';
+  return blok;
+}
 
 function vytvorRamecky(polozky, jeReseni) {
   const mrizka = document.createElement("div");
@@ -258,18 +290,23 @@ function vytvorRamecky(polozky, jeReseni) {
     const cislo = document.createElement("span");
     cislo.className = "cislo";
     cislo.textContent = i + 1;
-
-    const obsah = document.createElement("span");
-    obsah.textContent = jeReseni ? p.vysledek : p.text;
-
     ramecek.appendChild(cislo);
-    ramecek.appendChild(obsah);
 
-    // místo na odpověď jen u příkladů, které končí = nebo ≈
-   if (!jeReseni && !p.text.includes("○")) {
-      const mezera = document.createElement("span");
-      mezera.className = "mezera";
-      ramecek.appendChild(mezera);
+    if (p.pisemne && !jeReseni) {
+      // písemný příklad: čísla pod sebou
+      ramecek.classList.add("ramecek-pisemne");
+      ramecek.appendChild(vytvorPisemne(p.pisemne));
+    } else {
+      const obsah = document.createElement("span");
+      obsah.textContent = jeReseni ? p.vysledek : p.text;
+      ramecek.appendChild(obsah);
+
+      // linka na odpověď všude kromě porovnávání
+      if (!jeReseni && !p.text.includes("○")) {
+        const mezera = document.createElement("span");
+        mezera.className = "mezera";
+        ramecek.appendChild(mezera);
+      }
     }
 
     mrizka.appendChild(ramecek);
@@ -277,6 +314,7 @@ function vytvorRamecky(polozky, jeReseni) {
 
   return mrizka;
 }
+
 // Zmenší písmo tak, aby se nejdelší příklad vešel do rámečku na jeden řádek.
 // Všechny rámečky dostanou stejnou velikost, ať list vypadá jednotně.
 function prizpusobPisma(mrizka) {
