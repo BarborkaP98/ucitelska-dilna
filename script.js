@@ -221,7 +221,29 @@ function vytvorRamecky(polozky, jeReseni) {
 
   return mrizka;
 }
+// Zmenší písmo tak, aby se nejdelší příklad vešel do rámečku na jeden řádek.
+// Všechny rámečky dostanou stejnou velikost, ať list vypadá jednotně.
+function prizpusobPisma(mrizka) {
+  const ramecky = mrizka.querySelectorAll(".ramecek");
+  let nejmensi = Infinity;
 
+  ramecky.forEach(function (r) {
+    let velikost = parseFloat(getComputedStyle(r).fontSize);
+    r.style.fontSize = velikost + "px";
+
+    // zmenšuj po 1 px, dokud obsah přesahuje rámeček
+    while (r.scrollWidth > r.clientWidth && velikost > 10) {
+      velikost--;
+      r.style.fontSize = velikost + "px";
+    }
+
+    nejmensi = Math.min(nejmensi, velikost);
+  });
+
+  ramecky.forEach(function (r) {
+    r.style.fontSize = nejmensi + "px";
+  });
+}
 // ---------- Zobrazení na stránce ----------
 
 const tlacitko = document.getElementById("vygenerovat");
