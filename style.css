@@ -205,6 +205,28 @@ button:active {
 .linka.kratka {
   width: 5em;
 }
+.radek-hlavicky {
+  display: flex;
+  gap: 24px;
+}
+
+.pole {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.pole.siroke {
+  flex: 2;
+}
+
+.pole .linka {
+  flex: 1;
+  width: auto;
+  min-width: 3em;
+}
 .slovni-uloha {
   background: white;
   border: 2px solid var(--text-karty);
@@ -280,15 +302,12 @@ button:active {
     font-size: 1.4rem;
   }
 
-  .jmeno-radek {
+   .jmeno-radek {
     display: flex;
-    justify-content: space-between;
-    gap: 20px;
+    flex-direction: column;
+    gap: 14px;
     margin-bottom: 18px;
     font-size: 1.1rem;
-      .mrizka {
-    gap: 8px;
-    margin-bottom: 10px;
   }
 
   .ramecek {
