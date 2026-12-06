@@ -352,8 +352,9 @@ tlacitko.addEventListener("click", function () {
     return;
   }
 
+    const pocet = Number(document.getElementById("pocet").value);
   const priklady = [];
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < pocet; i++) {
     priklady.push(generator());
   }
 
