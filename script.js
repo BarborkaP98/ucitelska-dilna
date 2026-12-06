@@ -357,9 +357,16 @@ tlacitko.addEventListener("click", function () {
     priklady.push(generator());
   }
 
-  const nadpisUloh = document.createElement("h2");
-  nadpisUloh.textContent = "Příklady";
-  vystup.appendChild(nadpisUloh);
+   // hlavička listu: na obrazovce je vidět nadpis, při tisku i jméno a datum
+  const hlavicka = document.createElement("div");
+  hlavicka.className = "hlavicka-listu";
+  hlavicka.innerHTML =
+    '<h2>' + tema.value + '</h2>' +
+    '<div class="jmeno-radek">' +
+      '<span>Jméno: <span class="linka"></span></span>' +
+      '<span>Datum: <span class="linka kratka"></span></span>' +
+    '</div>';
+  vystup.appendChild(hlavicka);
 
   const mrizkaUloh = vytvorRamecky(priklady, false);
   vystup.appendChild(mrizkaUloh);
