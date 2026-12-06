@@ -582,21 +582,158 @@ function slovniNasobeniVelka() {
     odpoved: "Dohromady je " + sklon(n * k, v) + "."
   };
 }
+// ---------- Slovní úlohy na odčítání (další druhy) ----------
 
+// O kolik víc
+function slovniOdcitaniRozdil(max, min = 1) {
+  const o1 = vyber(osoby);
+  let o2 = vyber(osoby);
+  while (o2.jmeno === o1.jmeno) { o2 = vyber(osoby); }
+  const p = vyber(predmety);
+  const a = nahodneCislo(2 * min, max);
+  const b = nahodneCislo(min, a - min);
+  return {
+    text: o1.jmeno + " má " + sklon(a, p) + ". " + o2.jmeno + " má " + sklon(b, p) + ". O kolik " + p[2] + " má " + o1.jmeno + " víc?",
+    vypocet: formatuj(a) + " − " + formatuj(b) + " = " + formatuj(a - b),
+    odpoved: o1.jmeno + " má o " + sklon(a - b, p) + " víc."
+  };
+}
+
+// Kolik ještě chybí / se vejde
+function slovniOdcitaniChybi(max, min = 1) {
+  const o = vyber(osoby);
+  const p = vyber(predmety);
+  const m = Math.max(2, min);
+  const a = nahodneCislo(Math.max(5, 2 * min), max);
+  const b = nahodneCislo(m, a - m);
+  return {
+    text: "Krabice pojme " + sklon(a, p) + ". " + o.jmeno + " do ní dal" + o.k + " " + sklon(b, p) + ". Kolik jich ještě může dát?",
+    vypocet: formatuj(a) + " − " + formatuj(b) + " = " + formatuj(a - b),
+    odpoved: "Ještě může dát " + sklon(a - b, p) + "."
+  };
+}
+
+// Sčítání a odčítání dohromady: při každém vygenerování se vybere jeden z druhů
+function slovniScitaniOdcitaniVice(max, min = 1) {
+  const druhy = [slovniScitaniOdcitani, slovniOdcitaniRozdil, slovniOdcitaniChybi];
+  return vyber(druhy)(max, min);
+}
+
+// ---------- Slovní úlohy na dělení ----------
+
+const nadoby = [
+  { kam: "Do každého košíku", tvary: ["košík", "košíky", "košíků"] },
+  { kam: "Do každé krabice", tvary: ["krabici", "krabice", "krabic"] },
+  { kam: "Na každý talíř", tvary: ["talíř", "talíře", "talířů"] }
+];
+
+const minulaCinnost = [
+  { sloveso: "přečetl", vec: ["stranu", "strany", "stran"] },
+  { sloveso: "nasbíral", vec: ["známku", "známky", "známek"] }
+];
+
+// 1) Rozdělit rovným dílem: kolik dostane každý
+function slovniDeleniRovnym(d, podil) {
+  const o = vyber(osoby);
+  const p = vyber(predmety);
+  const celkem = d * podil;
+  return {
+    text: o.jmeno + " měl" + o.k + " " + sklon(celkem, p) + ". Rozdělil" + o.k + " je rovným dílem pro " + sklon(d, ["kamaráda", "kamarády", "kamarádů"]) + ". Kolik jich dostal každý?",
+    vypocet: formatuj(celkem) + " : " + d + " = " + podil,
+    odpoved: "Každý dostal " + sklon(podil, p) + "."
+  };
+}
+
+// 2) Po kolika: kolik nádob potřebujeme
+function slovniDeleniPo(d, podil) {
+  const o = vyber(osoby);
+  const p = vyber(predmety);
+  const n = vyber(nadoby);
+  const celkem = d * podil;
+  return {
+    text: o.jmeno + " má " + sklon(celkem, p) + ". " + n.kam + " dá " + sklon(d, p) + ". Kolik " + n.tvary[2] + " potřebuje?",
+    vypocet: formatuj(celkem) + " : " + d + " = " + podil,
+    odpoved: o.jmeno + " potřebuje " + sklon(podil, n.tvary) + "."
+  };
+}
+
+// 3) Cena jednoho kusu
+function slovniDeleniCena(d, podil) {
+  const z = vyber(zbozi);
+  const celkem = d * podil;
+  return {
+    text: sklon(d, z.vec) + " stojí " + celkem + " Kč. Kolik korun stojí jeden kus?",
+    vypocet: celkem + " : " + d + " = " + podil,
+    odpoved: "Jeden kus stojí " + podil + " Kč."
+  };
+}
+
+// 4) Za kolik dní: kolik každý den
+function slovniDeleniDny(d, podil) {
+  const o = vyber(osoby);
+  const c = vyber(minulaCinnost);
+  const dny = ["den", "dny", "dní"];
+  const celkem = d * podil;
+  return {
+    text: o.jmeno + " " + c.sloveso + o.k + " za " + sklon(d, dny) + " " + sklon(celkem, c.vec) + ". Kolik " + c.vec[2] + " " + c.sloveso + o.k + " každý den?",
+    vypocet: celkem + " : " + d + " = " + podil,
+    odpoved: "Každý den " + c.sloveso + o.k + " " + o.jmeno + " " + sklon(podil, c.vec) + "."
+  };
+}
+
+// Hlavní funkce: číslo z tabulky je dělitel, náhodně se vybere druh úlohy
+function slovniDeleni(tabulka) {
+  const d = vyber(tabulka.filter(function (c) { return c > 1; }));
+  const podil = nahodneCislo(2, 10);
+  const druhy = [slovniDeleniRovnym, slovniDeleniPo, slovniDeleniCena, slovniDeleniDny];
+  return vyber(druhy)(d, podil);
+}
+
+// Dělení se zbytkem (3. ročník)
+function slovniDeleniSeZbytkem() {
+  const o = vyber(osoby);
+  const p = vyber(predmety);
+  const d = nahodneCislo(2, 9);
+  const podil = nahodneCislo(2, 9);
+  const zbytek = nahodneCislo(1, d - 1);
+  const celkem = d * podil + zbytek;
+  return {
+    text: o.jmeno + " měl" + o.k + " " + sklon(celkem, p) + ". Rozdělil" + o.k + " je rovným dílem pro " + sklon(d, ["kamaráda", "kamarády", "kamarádů"]) + ". Kolik jich dostal každý a kolik zbylo?",
+    vypocet: celkem + " : " + d + " = " + podil + " zb. " + zbytek,
+    odpoved: "Každý dostal " + sklon(podil, p) + " a zbylo " + zbytek + "."
+  };
+}
+
+// Dělení velkých čísel (4. ročník)
+function slovniDeleniVelka() {
+  const d = nahodneCislo(2, 9);
+  const podil = nahodneCislo(120, 999);
+  const celkem = d * podil;
+  const v = vyber(velkeVeci);
+  return {
+    text: "V továrně vyrobili " + sklon(celkem, v) + ". Rozdělili je rovným dílem do " + d + " krabic. Kolik " + v[2] + " je v jedné krabici?",
+    vypocet: formatuj(celkem) + " : " + d + " = " + podil,
+    odpoved: "V jedné krabici je " + sklon(podil, v) + "."
+  };
+}
 // ---------- Která slovní úloha patří ke kterému tématu ----------
 
 // Slovní úlohy: sčítání, odčítání a násobení
 const slovniPodleTematu = {
-  "Sčítání a odčítání do 10": function () { return slovniScitaniOdcitani(10); },
-  "Sčítání a odčítání do 20": function () { return slovniScitaniOdcitani(20); },
-  "Sčítání a odčítání do 20 s přechodem přes desítku": function () { return slovniScitaniOdcitani(20); },
-  "Sčítání a odčítání do 100": function () { return slovniScitaniOdcitani(100, 10); },
-  "Sčítání a odčítání do 100 s přechodem přes desítku": function () { return slovniScitaniOdcitani(100, 10); },
+  "Sčítání a odčítání do 10": function () { return slovniScitaniOdcitaniVice(10); },
+  "Sčítání a odčítání do 20": function () { return slovniScitaniOdcitaniVice(20); },
+  "Sčítání a odčítání do 20 s přechodem přes desítku": function () { return slovniScitaniOdcitaniVice(20); },
+  "Sčítání a odčítání do 100": function () { return slovniScitaniOdcitaniVice(100, 10); },
+  "Sčítání a odčítání do 100 s přechodem přes desítku": function () { return slovniScitaniOdcitaniVice(100, 10); },
   "Násobení 2, 3, 5, 10": function () { return slovniNasobeni([2, 3, 5, 10]); },
+  "Dělení 2, 3, 5, 10": function () { return slovniDeleni([2, 3, 5, 10]); },
   "Násobení (celá násobilka)": function () { return slovniNasobeni([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); },
-  "Písemné sčítání a odčítání": function () { return slovniScitaniOdcitani(1000, 100); },
-  "Písemné sčítání a odčítání do 1 000 000": function () { return slovniScitaniOdcitani(1000000, 10000); },
-  "Písemné násobení jednomístným číslem": slovniNasobeniVelka
+  "Dělení (celá násobilka)": function () { return slovniDeleni([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]); },
+  "Dělení se zbytkem": slovniDeleniSeZbytkem,
+  "Písemné sčítání a odčítání": function () { return slovniScitaniOdcitaniVice(1000, 100); },
+  "Písemné sčítání a odčítání do 1 000 000": function () { return slovniScitaniOdcitaniVice(1000000, 10000); },
+  "Písemné násobení jednomístným číslem": slovniNasobeniVelka,
+  "Písemné dělení jednomístným číslem": slovniDeleniVelka
 };
 
 function slovniUlohaProTema() {
