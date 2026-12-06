@@ -171,23 +171,41 @@ tlacitko.addEventListener("click", function () {
   nadpisUloh.textContent = "Příklady";
   vystup.appendChild(nadpisUloh);
 
-  const seznamUloh = document.createElement("ol");
-  priklady.forEach(function (p) {
-    const li = document.createElement("li");
-    li.textContent = p.text;
-    seznamUloh.appendChild(li);
-  });
-  vystup.appendChild(seznamUloh);
-
+vystup.appendChild(vytvorRamecky(priklady, false));
   const nadpisReseni = document.createElement("h2");
   nadpisReseni.textContent = "Řešení";
   vystup.appendChild(nadpisReseni);
 
-  const seznamReseni = document.createElement("ol");
-  priklady.forEach(function (p) {
-    const li = document.createElement("li");
-    li.textContent = p.vysledek;
-    seznamReseni.appendChild(li);
-  });
-  vystup.appendChild(seznamReseni);
+vystup.appendChild(vytvorRamecky(priklady, true));
 });
+
+function vytvorRamecky(polozky, jeReseni) {
+  const mrizka = document.createElement("div");
+  mrizka.className = "mrizka";
+
+  polozky.forEach(function (p, i) {
+    const ramecek = document.createElement("div");
+    ramecek.className = "ramecek";
+
+    const cislo = document.createElement("span");
+    cislo.className = "cislo";
+    cislo.textContent = i + 1;
+
+    const obsah = document.createElement("span");
+    obsah.textContent = jeReseni ? p.vysledek : p.text;
+
+    ramecek.appendChild(cislo);
+    ramecek.appendChild(obsah);
+
+    // místo na odpověď jen u příkladů, které končí rovnítkem
+    if (!jeReseni && p.text.endsWith("=")) {
+      const mezera = document.createElement("span");
+      mezera.className = "mezera";
+      ramecek.appendChild(mezera);
+    }
+
+    mrizka.appendChild(ramecek);
+  });
+
+  return mrizka;
+}
