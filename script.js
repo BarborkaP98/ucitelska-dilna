@@ -50,7 +50,10 @@ const temata = {
     "Zlomky a desetinná čísla",
     "Slovní úlohy a praktické využití matematiky",
     "Jednotky a jejich převody",
-    "Obvod a obsah rovinných útvarů",
+    "Obvod čtverce, obdélníku a trojúhelníku",
+    "Obsah čtverce a obdélníku",
+    "Obvod a obsah čtverce a obdélníku dohromady",
+    "Obvod a obsah: výpočet strany",
     "Geometrické konstrukce a souměrnost"
   ],
   "6": [
@@ -452,7 +455,108 @@ function obsahCtverceObdelniku() {
     jednotka: "cm²"
   };
 }
+// ---------- Obvod a obsah, 5. ročník ----------
 
+// Obvod čtverce, obdélníku a trojúhelníku; jednotka se losuje (mm, cm, m)
+function obvodRovinnych() {
+  const j = vyber(["mm", "cm", "m"]);
+  const druh = nahodneCislo(1, 3);
+
+  if (druh === 1) {
+    const a = nahodneCislo(5, 60);
+    return { text: "Čtverec\na = " + a + " " + j + "\no =", vysledek: (4 * a) + " " + j, jednotka: j };
+  }
+
+  if (druh === 2) {
+    const a = nahodneCislo(5, 60);
+    let b = nahodneCislo(5, 60);
+    while (b === a) { b = nahodneCislo(5, 60); }
+    return {
+      text: "Obdélník\na = " + a + " " + j + "\nb = " + b + " " + j + "\no =",
+      vysledek: (2 * (a + b)) + " " + j,
+      jednotka: j
+    };
+  }
+
+  // trojúhelník: součet dvou stran musí být vždy větší než třetí strana
+  let a, b, c;
+  do {
+    a = nahodneCislo(5, 40);
+    b = nahodneCislo(5, 40);
+    c = nahodneCislo(5, 40);
+  } while (a + b <= c || a + c <= b || b + c <= a);
+  return {
+    text: "Trojúhelník\na = " + a + " " + j + "\nb = " + b + " " + j + "\nc = " + c + " " + j + "\no =",
+    vysledek: (a + b + c) + " " + j,
+    jednotka: j
+  };
+}
+
+// Obsah čtverce a obdélníku; jednotka obsahu podle jednotky délky
+function obsahRovinnych() {
+  const j = vyber(["mm", "cm", "m"]);
+  const j2 = j + "²";
+
+  if (Math.random() < 0.5) {
+    const a = nahodneCislo(3, 25);
+    return { text: "Čtverec\na = " + a + " " + j + "\nS =", vysledek: (a * a) + " " + j2, jednotka: j2 };
+  }
+
+  const a = nahodneCislo(3, 30);
+  let b = nahodneCislo(3, 30);
+  while (b === a) { b = nahodneCislo(3, 30); }
+  return {
+    text: "Obdélník\na = " + a + " " + j + "\nb = " + b + " " + j + "\nS =",
+    vysledek: (a * b) + " " + j2,
+    jednotka: j2
+  };
+}
+
+// Obvod a obsah dohromady: každý příklad se ptá buď na obvod, nebo na obsah
+function obvodAObsah() {
+  return Math.random() < 0.5 ? obvodRovinnych() : obsahRovinnych();
+}
+
+// Výpočet strany z obvodu nebo z obsahu
+function stranaZObvoduObsahu() {
+  const j = vyber(["cm", "m"]);
+  const j2 = j + "²";
+  const druh = nahodneCislo(1, 4);
+
+  if (druh === 1) {
+    // obvod čtverce -> strana
+    const a = nahodneCislo(3, 30);
+    return { text: "Čtverec\no = " + (4 * a) + " " + j + "\na =", vysledek: a + " " + j, jednotka: j };
+  }
+
+  if (druh === 2) {
+    // obvod obdélníku a jedna strana -> druhá strana
+    const a = nahodneCislo(4, 25);
+    let b = nahodneCislo(3, 25);
+    while (b === a) { b = nahodneCislo(3, 25); }
+    return {
+      text: "Obdélník\no = " + (2 * (a + b)) + " " + j + "\na = " + a + " " + j + "\nb =",
+      vysledek: b + " " + j,
+      jednotka: j
+    };
+  }
+
+  if (druh === 3) {
+    // obsah čtverce -> strana
+    const a = nahodneCislo(2, 15);
+    return { text: "Čtverec\nS = " + (a * a) + " " + j2 + "\na =", vysledek: a + " " + j, jednotka: j };
+  }
+
+  // obsah obdélníku a jedna strana -> druhá strana
+  const a = nahodneCislo(3, 15);
+  let b = nahodneCislo(3, 15);
+  while (b === a) { b = nahodneCislo(3, 15); }
+  return {
+    text: "Obdélník\nS = " + (a * b) + " " + j2 + "\na = " + a + " " + j + "\nb =",
+    vysledek: b + " " + j,
+    jednotka: j
+  };
+}
 // Které téma používá který generátor (názvy musí přesně sedět s temata)
 const generatory = {
   // 1. ročník
@@ -497,7 +601,13 @@ const generatory = {
 
   // 5. ročník
   "Písemné dělení dvojmístným číslem": function () { return pisemneDeleniViceMistnym(11, 99, 100, 999); },
-  "Písemné dělení trojmístným číslem": function () { return pisemneDeleniViceMistnym(101, 999, 10, 99); }
+  "Písemné dělení trojmístným číslem": function () { return pisemneDeleniViceMistnym(101, 999, 10, 99); },
+  "Písemné dělení trojmístným číslem": function () { return pisemneDeleniViceMistnym(101, 999, 10, 99); },
+  "Obvod čtverce, obdélníku a trojúhelníku": obvodRovinnych,
+  "Obsah čtverce a obdélníku": obsahRovinnych,
+  "Obvod a obsah čtverce a obdélníku dohromady": obvodAObsah,
+  "Obvod a obsah: výpočet strany": stranaZObvoduObsahu
+};
 };
 
 // ---------- Slovní úlohy ----------
