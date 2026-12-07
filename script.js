@@ -1081,6 +1081,112 @@ function prizpusobPisma(mrizka) {
   });
 }
 
+// ---------- Slovní úlohy podle výběru učitele ----------
+
+// Slovní úloha zvoleného druhu, s čísly podle ročníku
+function slovniUlohaDruh(druh) {
+  const r = rocnik.value;
+  const rozsahy = { "1": [20, 1], "2": [100, 10], "3": [1000, 100], "4": [1000000, 10000], "5": [1000000, 10000] };
+  const z = rozsahy[r] || [1000000, 10000];
+  const velka = (r === "4" || r === "5");
+  const tabulka = (r === "1" || r === "2") ? [2, 3, 5, 10] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+  if (druh === "smisene") {
+    druh = vyber(["scitani", "odcitani", "nasobeni", "deleni"]);
+  }
+
+  if (druh === "scitani") {
+    return slovniPodleZnamenka("+", z[0], z[1]);
+  }
+
+  if (druh === "odcitani") {
+    const f = vyber([
+      function () { return slovniPodleZnamenka("−", z[0], z[1]); },
+      function () { return slovniOdcitaniRozdil(z[0], z[1]); },
+      function () { return slovniOdcitaniChybi(z[0], z[1]); }
+    ]);
+    return f();
+  }
+
+  if (druh === "nasobeni") {
+    return velka ? slovniNasobeniVelka() : slovniNasobeni(tabulka);
+  }
+
+  if (druh === "deleni") {
+    return velka ? slovniDeleniVelka() : slovniDeleni(tabulka);
+  }
+
+  return null;
+}
+
+function jednaSlovniUloha(druh) {
+  return druh === "auto" ? slovniUlohaProTema() : slovniUlohaDruh(druh);
+}
+
+// Vygeneruje daný počet slovních úloh; "pouzite" hlídá, aby se úlohy neopakovaly
+function vygenerujSlovni(pocet, druh, pouzite) {
+  const seznam = [];
+  for (let i = 0; i < pocet; i++) {
+    let u = null;
+    for (let pokus = 0; pokus < 30; pokus++) {
+      u = jednaSlovniUloha(druh);
+      if (!u || !pouzite.has(u.text)) break;
+    }
+    if (!u) break;
+    pouzite.add(u.text);
+    seznam.push(u);
+  }
+  return seznam;
+}
+
+// Vygeneruje příklady; stejný příklad se nemá objevit dvakrát (ani ve variantě A a B)
+function vygenerujPriklady(generator, pocet, pouzite) {
+  const seznam = [];
+  for (let i = 0; i < pocet; i++) {
+    let p;
+    for (let pokus = 0; pokus < 30; pokus++) {
+      p = generator();
+      if (!pouzite.has(p.text)) break;
+    }
+    pouzite.add(p.text);
+    seznam.push(p);
+  }
+  return seznam;
+}
+
+// Slovní úloha s číslem, pokud jich je víc
+function slovniBox(u, jeReseni, cislo, celkem) {
+  const box = vykresliSlovniUlohu(u, jeReseni);
+  const c = celkem > 1 ? " " + cislo : "";
+  box.querySelector(".su-nadpis").textContent =
+    jeReseni ? "Slovní úloha" + c + " – řešení" : "Slovní úloha" + c + " (2 body)";
+  return box;
+}
+
+// Hlavička listu: nadpis, jméno, datum (u testu i třída a body)
+function vytvorHlavicku(nadpis, jeTest, bodu) {
+  const hlavicka = document.createElement("div");
+  hlavicka.className = "hlavicka-listu";
+  hlavicka.innerHTML =
+    '<h2>' + nadpis + '</h2>' +
+    '<div class="jmeno-radek">' +
+      (jeTest
+        ? '<div class="radek-hlavicky">' +
+            '<span class="pole siroke">Jméno: <span class="linka"></span></span>' +
+            '<span class="pole">Třída: <span class="linka"></span></span>' +
+          '</div>' +
+          '<div class="radek-hlavicky">' +
+            '<span class="pole">Datum: <span class="linka"></span></span>' +
+            '<span class="pole">Body: <span class="linka"></span> / ' + bodu + '</span>' +
+          '</div>'
+        : '<div class="radek-hlavicky">' +
+            '<span class="pole siroke">Jméno: <span class="linka"></span></span>' +
+            '<span class="pole">Datum: <span class="linka"></span></span>' +
+          '</div>') +
+    '</div>';
+  return hlavicka;
+}
+
 // ---------- Zobrazení na stránce ----------
 
 const tlacitko = document.getElementById("vygenerovat");
@@ -1099,55 +1205,64 @@ tlacitko.addEventListener("click", function () {
 
   const jeTest = material.value === "test";
   const pocet = Number(document.getElementById("pocet").value);
+  const pocetSlovnich = jeTest ? Number(document.getElementById("pocetSlovnich").value) : 0;
+  const druhSlovnich = document.getElementById("druhSlovnich").value;
+  const varianta = jeTest ? document.getElementById("varianta").value : "A";
+  const varianty = varianta === "AB" ? ["A", "B"] : [varianta];
+  const popisVarianty = function (v) {
+    return (jeTest && varianta !== "A") ? " – varianta " + v : "";
+  };
 
-  const priklady = [];
-  for (let i = 0; i < pocet; i++) {
-    priklady.push(generator());
+  // všechny listy se generují dohromady, aby se příklady v A a B neopakovaly
+  const pouzite = new Set();
+  const listy = varianty.map(function (v) {
+    return {
+      oznaceni: v,
+      priklady: vygenerujPriklady(generator, pocet, pouzite),
+      slovni: vygenerujSlovni(pocetSlovnich, druhSlovnich, pouzite)
+    };
+  });
+
+  // poznámka jen na obrazovce, když k tématu nejsou slovní úlohy
+  if (pocetSlovnich > 0 && listy[0].slovni.length === 0) {
+    const poznamka = document.createElement("div");
+    poznamka.className = "poznamka";
+    poznamka.textContent = "K tomuto tématu zatím nemáme slovní úlohy. Zvolte druh slovních úloh ručně (sčítání, odčítání, násobení, dělení).";
+    vystup.appendChild(poznamka);
   }
 
-  const slovni = jeTest ? slovniUlohaProTema() : null;
-  const bodu = pocet + (slovni ? 2 : 0);
+  // zadání
+  listy.forEach(function (l, index) {
+    const sekce = document.createElement("section");
+    sekce.className = "list-testu" + (index > 0 ? " dalsi-varianta" : "");
 
-  // hlavička: na obrazovce je vidět nadpis, při tisku i jméno, třída, datum a body
-  const hlavicka = document.createElement("div");
-  hlavicka.className = "hlavicka-listu";
-  hlavicka.innerHTML =
-    '<h2>' + (jeTest ? "Test: " : "") + tema.value + '</h2>' +
-    '<div class="jmeno-radek">' +
-      (jeTest
-        ? '<div class="radek-hlavicky">' +
-            '<span class="pole siroke">Jméno: <span class="linka"></span></span>' +
-            '<span class="pole">Třída: <span class="linka"></span></span>' +
-          '</div>' +
-          '<div class="radek-hlavicky">' +
-            '<span class="pole">Datum: <span class="linka"></span></span>' +
-            '<span class="pole">Body: <span class="linka"></span> / ' + bodu + '</span>' +
-          '</div>'
-        : '<div class="radek-hlavicky">' +
-            '<span class="pole siroke">Jméno: <span class="linka"></span></span>' +
-            '<span class="pole">Datum: <span class="linka"></span></span>' +
-          '</div>') +
-    '</div>';
-  vystup.appendChild(hlavicka);
+    const bodu = pocet + 2 * l.slovni.length;
+    const nadpis = (jeTest ? "Test: " : "") + tema.value + popisVarianty(l.oznaceni);
+    sekce.appendChild(vytvorHlavicku(nadpis, jeTest, bodu));
 
-  const mrizkaUloh = vytvorRamecky(priklady, false);
-  vystup.appendChild(mrizkaUloh);
-  prizpusobPisma(mrizkaUloh);
+    const mrizka = vytvorRamecky(l.priklady, false);
+    sekce.appendChild(mrizka);
+    vystup.appendChild(sekce);
+    prizpusobPisma(mrizka);   // měří se až po vložení na stránku
 
-  if (slovni) {
-    vystup.appendChild(vykresliSlovniUlohu(slovni, false));
-  }
+    l.slovni.forEach(function (u, i) {
+      sekce.appendChild(slovniBox(u, false, i + 1, l.slovni.length));
+    });
+  });
 
-  const nadpisReseni = document.createElement("h2");
-  nadpisReseni.className = "reseni-nadpis";
-  nadpisReseni.textContent = "Řešení: " + tema.value;
-  vystup.appendChild(nadpisReseni);
+  // řešení (obě varianty za sebou)
+  listy.forEach(function (l, index) {
+    const nadpisReseni = document.createElement("h2");
+    nadpisReseni.className = index === 0 ? "reseni-nadpis" : "reseni-dalsi";
+    nadpisReseni.textContent = "Řešení: " + tema.value + popisVarianty(l.oznaceni);
+    vystup.appendChild(nadpisReseni);
 
-  vystup.appendChild(vytvorRamecky(priklady, true));
+    vystup.appendChild(vytvorRamecky(l.priklady, true));
 
-  if (slovni) {
-    vystup.appendChild(vykresliSlovniUlohu(slovni, true));
-  }
+    l.slovni.forEach(function (u, i) {
+      vystup.appendChild(slovniBox(u, true, i + 1, l.slovni.length));
+    });
+  });
 
   const tisk = document.createElement("button");
   tisk.type = "button";
