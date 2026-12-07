@@ -51,7 +51,7 @@ const temata = {
     "Slovní úlohy a praktické využití matematiky",
     "Jednotky a jejich převody",
     "Obvod čtverce, obdélníku a trojúhelníku",
-    "Obsah čtverce a obdélníku",
+    "Obsah čtverce a obdélníku (různé jednotky)",
     "Obvod a obsah čtverce a obdélníku dohromady",
     "Obvod a obsah: výpočet strany",
     "Geometrické konstrukce a souměrnost"
@@ -602,12 +602,10 @@ const generatory = {
   // 5. ročník
   "Písemné dělení dvojmístným číslem": function () { return pisemneDeleniViceMistnym(11, 99, 100, 999); },
   "Písemné dělení trojmístným číslem": function () { return pisemneDeleniViceMistnym(101, 999, 10, 99); },
-  "Písemné dělení trojmístným číslem": function () { return pisemneDeleniViceMistnym(101, 999, 10, 99); },
   "Obvod čtverce, obdélníku a trojúhelníku": obvodRovinnych,
-  "Obsah čtverce a obdélníku": obsahRovinnych,
+  "Obsah čtverce a obdélníku (různé jednotky)": obsahRovinnych,
   "Obvod a obsah čtverce a obdélníku dohromady": obvodAObsah,
   "Obvod a obsah: výpočet strany": stranaZObvoduObsahu
-};
 };
 
 // ---------- Slovní úlohy ----------
