@@ -263,7 +263,24 @@ button:active {
 
 .linka.siroka {
   width: 70%;
+}.dalsi-varianta {
+  margin-top: 30px;
+  padding-top: 20px;
+  border-top: 3px dashed #999;
 }
+
+.reseni-dalsi {
+  margin-top: 24px;
+}
+
+.poznamka {
+  background: #fff3cd;
+  color: #7a5200;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+}
+
 @media print {
   @page {
     size: A4;
@@ -316,4 +333,14 @@ button:active {
       .slovni-uloha {
     break-inside: avoid;
   }
+  .dalsi-varianta {
+    break-before: page;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
   }
+
+  .poznamka {
+    display: none;
+  } 
+}
