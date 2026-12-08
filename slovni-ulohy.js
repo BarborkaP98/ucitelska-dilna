@@ -261,3 +261,116 @@ function slovniDeleni(tabulka) {
   const druhy = [slovniDeleniRovnym, slovniDeleniPo, slovniDeleniCena, slovniDeleniDny, suKolikratMin, suCast, suSpolecnyDarek];
   return vyber(druhy)(d, podil);
 }
+// ---------- O kolik / kolikrát víc a méně ----------
+
+// O kolik víc: je zadaný rozdíl, hledá se větší počet (sčítání)
+function suOKolikVic(max, min = 1) {
+  const os = suDvaRuzni();
+  const p = vyber(predmety);
+  const a = nahodneCislo(min, max - min);
+  const b = nahodneCislo(min, max - a);
+  return {
+    text: os[0].jmeno + " má " + sklon(a, p) + ". " + os[1].jmeno + " má o " + sklon(b, p) + " víc. Kolik " + p[2] + " má " + os[1].jmeno + "?",
+    vypocet: formatuj(a) + " + " + formatuj(b) + " = " + formatuj(a + b),
+    odpoved: os[1].jmeno + " má " + sklon(a + b, p) + "."
+  };
+}
+
+// O kolik méně: je zadaný rozdíl, hledá se menší počet (odčítání)
+function suOKolikMin(max, min = 1) {
+  const os = suDvaRuzni();
+  const p = vyber(predmety);
+  const a = nahodneCislo(2 * min, max);
+  const b = nahodneCislo(min, a - min);
+  return {
+    text: os[0].jmeno + " má " + sklon(a, p) + ". " + os[1].jmeno + " má o " + sklon(b, p) + " méně. Kolik " + p[2] + " má " + os[1].jmeno + "?",
+    vypocet: formatuj(a) + " − " + formatuj(b) + " = " + formatuj(a - b),
+    odpoved: os[1].jmeno + " má " + sklon(a - b, p) + "."
+  };
+}
+
+// Kolikrát víc: hledá se násobek (dělení)
+function suKolikratVicOtazka(d, podil) {
+  const os = suDvaRuzni();
+  const p = vyber(predmety);
+  const celkem = d * podil;
+  return {
+    text: os[0].jmeno + " má " + sklon(podil, p) + ". " + os[1].jmeno + " má " + sklon(celkem, p) + ". Kolikrát víc " + p[2] + " má " + os[1].jmeno + " než " + os[0].jmeno + "?",
+    vypocet: formatuj(celkem) + " : " + formatuj(podil) + " = " + d,
+    odpoved: os[1].jmeno + " má " + slovaKrat[d] + " víc."
+  };
+}
+
+// Kolikrát méně: hledá se, kolikrát je to méně (dělení)
+function suKolikratMinOtazka(d, podil) {
+  const os = suDvaRuzni();
+  const p = vyber(predmety);
+  const celkem = d * podil;
+  return {
+    text: os[0].jmeno + " má " + sklon(celkem, p) + ". " + os[1].jmeno + " má " + sklon(podil, p) + ". Kolikrát méně " + p[2] + " má " + os[1].jmeno + " než " + os[0].jmeno + "?",
+    vypocet: formatuj(celkem) + " : " + formatuj(podil) + " = " + d,
+    odpoved: os[1].jmeno + " má " + slovaKrat[d] + " méně."
+  };
+}
+
+// Společný výběr: polovina úloh je o rozdílu (+, −), polovina o násobku (·, :)
+function slovniPorovnani() {
+  const r = rocnik.value;
+  const rozsahy = { "1": [20, 1], "2": [100, 10], "3": [1000, 100], "4": [1000000, 10000], "5": [1000000, 10000] };
+  const z = rozsahy[r] || [1000000, 10000];
+
+  const rozdily = [suOKolikVic, suOKolikMin, slovniOdcitaniRozdil, suRozdilMin];
+
+  // v 1. ročníku jen o kolik víc a méně, jinde se losuje i násobek
+  if (r === "1" || Math.random() < 0.5) {
+    return vyber(rozdily)(z[0], z[1]);
+  }
+
+  const velka = (r === "4" || r === "5");
+  const tabulka = (r === "2") ? [2, 3, 5, 10] : [2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const d = vyber(tabulka);                                   // kolikrát
+  const zaklad = velka ? nahodneCislo(15, 250) : nahodneCislo(2, 10);
+
+  const nasobky = [
+    function () { return nasobeniKolikrat(zaklad, d); },
+    function () { return suKolikratMin(d, zaklad); },
+    function () { return suKolikratVicOtazka(d, zaklad); },
+    function () { return suKolikratMinOtazka(d, zaklad); }
+  ];
+  return vyber(nasobky)();
+}
+
+// Přepisuje funkci ze script.js: přidává druh "porovnani"
+function slovniUlohaDruh(druh) {
+  const r = rocnik.value;
+  const rozsahy = { "1": [20, 1], "2": [100, 10], "3": [1000, 100], "4": [1000000, 10000], "5": [1000000, 10000] };
+  const z = rozsahy[r] || [1000000, 10000];
+  const velka = (r === "4" || r === "5");
+  const tabulka = (r === "1" || r === "2") ? [2, 3, 5, 10] : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+  if (druh === "smisene") {
+    druh = vyber(["scitani", "odcitani", "nasobeni", "deleni"]);
+  }
+
+  if (druh === "porovnani") {
+    return slovniPorovnani();
+  }
+
+  if (druh === "scitani") {
+    return slovniPodleZnamenka("+", z[0], z[1]);
+  }
+
+  if (druh === "odcitani") {
+    return slovniPodleZnamenka("−", z[0], z[1]);
+  }
+
+  if (druh === "nasobeni") {
+    return velka ? slovniNasobeniVelka() : slovniNasobeni(tabulka);
+  }
+
+  if (druh === "deleni") {
+    return velka ? slovniDeleniVelka() : slovniDeleni(tabulka);
+  }
+
+  return null;
+}
