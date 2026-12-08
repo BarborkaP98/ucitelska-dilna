@@ -1192,7 +1192,14 @@ function vytvorHlavicku(nadpis, jeTest, bodu) {
 const tlacitko = document.getElementById("vygenerovat");
 const vystup = document.getElementById("vystup");
 const material = document.getElementById("material");
+const testovaCast = document.getElementById("testovaCast");
 
+function zobrazTestovouCast() {
+  testovaCast.hidden = material.value !== "test";
+}
+
+material.addEventListener("change", zobrazTestovouCast);
+zobrazTestovouCast();   // nastaví správný stav hned po načtení stránky
 tlacitko.addEventListener("click", function () {
   const generator = generatory[tema.value];
 
