@@ -374,3 +374,194 @@ function slovniUlohaDruh(druh) {
 
   return null;
 }
+// ---------- Slovní úlohy na obvod a obsah ----------
+
+// Plochy: tvary přídavných jmen a zájmeno podle rodu
+const suPlochy = [
+  { gen: "zahrady", ctv: "čtvercové", obd: "obdélníkové", jeho: "její" },
+  { gen: "louky", ctv: "čtvercové", obd: "obdélníkové", jeho: "její" },
+  { gen: "pozemku", ctv: "čtvercového", obd: "obdélníkového", jeho: "jeho" },
+  { gen: "dvora", ctv: "čtvercového", obd: "obdélníkového", jeho: "jeho" },
+  { gen: "pole", ctv: "čtvercového", obd: "obdélníkového", jeho: "jeho" },
+  { gen: "hřiště", ctv: "čtvercového", obd: "obdélníkového", jeho: "jeho" }
+];
+
+// Dva různé rozměry (aby nevyšel čtverec)
+function suDvaRozmery(minA, maxA) {
+  const a = nahodneCislo(minA, maxA);
+  let b = nahodneCislo(minA, maxA);
+  while (b === a) { b = nahodneCislo(minA, maxA); }
+  return [a, b];
+}
+
+// --- Dvoukrokové úlohy ---
+
+// Obvod čtverce je zadaný, hledá se obsah
+function suObvodObsahCtverec() {
+  const p = vyber(suPlochy);
+  const a = nahodneCislo(3, 25);
+  const o = 4 * a;
+  return {
+    text: "Obvod " + p.ctv + " " + p.gen + " je " + o + " m. Jaký je " + p.jeho + " obsah?",
+    vypocet: "a = " + o + " : 4 = " + a + " m;  S = " + a + " · " + a + " = " + (a * a) + " m²",
+    odpoved: "Obsah " + p.ctv + " " + p.gen + " je " + (a * a) + " m²."
+  };
+}
+
+// Obsah čtverce je zadaný, hledá se obvod
+function suObsahObvodCtverec() {
+  const p = vyber(suPlochy);
+  const a = nahodneCislo(3, 12);
+  const S = a * a;
+  return {
+    text: "Obsah " + p.ctv + " " + p.gen + " je " + S + " m². Jaký je " + p.jeho + " obvod?",
+    vypocet: "a = " + a + " m (protože " + a + " · " + a + " = " + S + ");  o = 4 · " + a + " = " + (4 * a) + " m",
+    odpoved: "Obvod " + p.ctv + " " + p.gen + " je " + (4 * a) + " m."
+  };
+}
+
+// Obvod obdélníku a jedna strana, hledá se obsah
+function suObvodObsahObdelnik() {
+  const p = vyber(suPlochy);
+  const r = suDvaRozmery(4, 20);
+  const a = r[0], b = r[1];
+  const o = 2 * (a + b);
+  return {
+    text: "Obvod " + p.obd + " " + p.gen + " je " + o + " m. Jedna " + p.jeho + " strana měří " + a + " m. Jaký je " + p.jeho + " obsah?",
+    vypocet: "a + b = " + o + " : 2 = " + (a + b) + " m;  b = " + (a + b) + " − " + a + " = " + b + " m;  S = " + a + " · " + b + " = " + (a * b) + " m²",
+    odpoved: "Obsah " + p.obd + " " + p.gen + " je " + (a * b) + " m²."
+  };
+}
+
+// Obsah obdélníku a jedna strana, hledá se obvod
+function suObsahObvodObdelnik() {
+  const p = vyber(suPlochy);
+  const r = suDvaRozmery(3, 15);
+  const a = r[0], b = r[1];
+  const S = a * b;
+  return {
+    text: "Obsah " + p.obd + " " + p.gen + " je " + S + " m². Jedna " + p.jeho + " strana měří " + a + " m. Jaký je " + p.jeho + " obvod?",
+    vypocet: "b = " + S + " : " + a + " = " + b + " m;  o = 2 · (" + a + " + " + b + ") = " + (2 * (a + b)) + " m",
+    odpoved: "Obvod " + p.obd + " " + p.gen + " je " + (2 * (a + b)) + " m."
+  };
+}
+
+// --- Obvod: oplocení ---
+
+function suOploceni() {
+  const o = vyber(osoby);
+  const r = suDvaRozmery(5, 30);
+  const a = r[0], b = r[1];
+  return {
+    text: o.jmeno + " chce oplotit obdélníkovou zahradu o rozměrech " + a + " m a " + b + " m. Kolik metrů pletiva potřebuje?",
+    vypocet: "o = 2 · (" + a + " + " + b + ") = " + (2 * (a + b)) + " m",
+    odpoved: "Potřebuje " + (2 * (a + b)) + " m pletiva."
+  };
+}
+
+function suOploceniCena() {
+  const o = vyber(osoby);
+  const a = nahodneCislo(5, 25);
+  const cena = vyber([50, 80, 100, 120, 150, 200]);
+  const obvod = 4 * a;
+  return {
+    text: o.jmeno + " chce oplotit čtvercovou zahradu se stranou " + a + " m. Jeden metr plotu stojí " + cena + " Kč. Kolik korun zaplatí za oplocení?",
+    vypocet: "o = 4 · " + a + " = " + obvod + " m;  " + obvod + " · " + cena + " = " + formatuj(obvod * cena) + " Kč",
+    odpoved: "Za oplocení zaplatí " + formatuj(obvod * cena) + " Kč."
+  };
+}
+
+function suOploceniTrojuhelnik() {
+  let a, b, c;
+  do {
+    a = nahodneCislo(3, 15);
+    b = nahodneCislo(3, 15);
+    c = nahodneCislo(3, 15);
+  } while (a + b <= c || a + c <= b || b + c <= a);
+  return {
+    text: "Záhon má tvar trojúhelníku se stranami " + a + " m, " + b + " m a " + c + " m. Kolik metrů obrubníku je potřeba kolem celého záhonu?",
+    vypocet: "o = " + a + " + " + b + " + " + c + " = " + (a + b + c) + " m",
+    odpoved: "Je potřeba " + (a + b + c) + " m obrubníku."
+  };
+}
+
+// --- Obsah: koberec, dlaždice, malování ---
+
+function suKoberec() {
+  const r = suDvaRozmery(3, 9);
+  const a = r[0], b = r[1];
+  const S = a * b;
+
+  if (Math.random() < 0.5) {
+    return {
+      text: "Pokoj má tvar obdélníku o rozměrech " + a + " m a " + b + " m. Kolik metrů čtverečních koberce je potřeba na celou podlahu?",
+      vypocet: "S = " + a + " · " + b + " = " + S + " m²",
+      odpoved: "Je potřeba " + S + " m² koberce."
+    };
+  }
+
+  const cena = vyber([200, 250, 300, 400, 500]);
+  return {
+    text: "Pokoj má tvar obdélníku o rozměrech " + a + " m a " + b + " m. Jeden metr čtvereční koberce stojí " + cena + " Kč. Kolik korun zaplatíme za koberec na celou podlahu?",
+    vypocet: "S = " + a + " · " + b + " = " + S + " m²;  " + S + " · " + cena + " = " + formatuj(S * cena) + " Kč",
+    odpoved: "Za koberec zaplatíme " + formatuj(S * cena) + " Kč."
+  };
+}
+
+function suDlazdice() {
+  const r = suDvaRozmery(3, 10);
+  const a = r[0], b = r[1];
+  const k = vyber([4, 9, 16, 25]);
+  const S = a * b;
+  const dl = ["dlaždici", "dlaždice", "dlaždic"];
+  return {
+    text: "Terasa má tvar obdélníku o rozměrech " + a + " m a " + b + " m. Na každý metr čtvereční je potřeba " + sklon(k, dl) + ". Kolik dlaždic je potřeba na celou terasu?",
+    vypocet: "S = " + a + " · " + b + " = " + S + " m²;  " + S + " · " + k + " = " + (S * k),
+    odpoved: "Je potřeba " + sklon(S * k, dl) + "."
+  };
+}
+
+function suMalovani() {
+  let a, b, p;
+  do {
+    a = nahodneCislo(4, 10);
+    b = nahodneCislo(2, 3);
+    p = vyber([2, 3, 4, 5, 6]);
+  } while ((a * b) % p !== 0);   // litry musí vyjít celé
+  const S = a * b;
+  const l = S / p;
+  return {
+    text: "Stěna má tvar obdélníku o rozměrech " + a + " m a " + b + " m. Jeden litr barvy vystačí na " + p + " m². Kolik litrů barvy je potřeba na vymalování stěny?",
+    vypocet: "S = " + a + " · " + b + " = " + S + " m²;  " + S + " : " + p + " = " + l,
+    odpoved: "Je potřeba " + sklon(l, ["litr", "litry", "litrů"]) + " barvy."
+  };
+}
+
+// --- Skupiny úloh a napojení na témata ---
+
+const suObvodTypy = [suOploceni, suOploceniCena];
+const suObsahTypy = [suKoberec, suDlazdice, suMalovani];
+const suDvoukroky = [suObvodObsahCtverec, suObsahObvodCtverec, suObvodObsahObdelnik, suObsahObvodObdelnik];
+
+function suObvodObsahVse() {
+  return vyber(suObvodTypy.concat(suObsahTypy, suDvoukroky))();
+}
+
+// 4. ročník
+slovniPodleTematu["Obvod čtverce a obdélníku"] = function () { return vyber(suObvodTypy)(); };
+slovniPodleTematu["Obsah čtverce a obdélníku"] = function () { return vyber(suObsahTypy)(); };
+
+// 5. ročník
+slovniPodleTematu["Obvod čtverce, obdélníku a trojúhelníku"] = function () {
+  return vyber(suObvodTypy.concat([suOploceniTrojuhelnik]))();
+};
+slovniPodleTematu["Obsah čtverce a obdélníku (různé jednotky)"] = function () { return vyber(suObsahTypy)(); };
+slovniPodleTematu["Obvod a obsah čtverce a obdélníku dohromady"] = suObvodObsahVse;
+slovniPodleTematu["Obvod a obsah: výpočet strany"] = function () { return vyber(suDvoukroky)(); };
+
+// Nový druh slovních úloh pro ruční výběr: "obvodobsah"
+const suPuvodniDruh = slovniUlohaDruh;
+slovniUlohaDruh = function (druh) {
+  if (druh === "obvodobsah") return suObvodObsahVse();
+  return suPuvodniDruh(druh);
+};
