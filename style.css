@@ -280,7 +280,39 @@ button:active {
   padding: 10px 12px;
   margin-bottom: 14px;
 }
+#souhrnVyber {
+  background: #f1ebdd;
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 20px;
+}
 
+.souhrn-nadpis {
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+
+#souhrnVyber details {
+  margin-bottom: 6px;
+}
+
+#souhrnVyber summary {
+  cursor: pointer;
+  font-weight: 700;
+  padding: 6px 0;
+}
+
+.souhrn-polozka {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-weight: 400;
+  margin: 0 0 8px 8px;
+}
+
+.souhrn-polozka input {
+  margin-top: 4px;
+}
 @media print {
   @page {
     size: A4;
