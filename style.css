@@ -321,6 +321,12 @@ button:active {
   margin-top: 6px;
   break-after: avoid;
 }
+.misto-pod {
+  width: 100%;
+  margin-top: 10px;
+  border: 1.5px dashed #aaa;
+  border-radius: 6px;
+}
 @media print {
   @page {
     size: A4;
@@ -384,9 +390,4 @@ button:active {
     display: none;
   } 
 }
-.misto-pod {
-  width: 100%;
-  margin-top: 10px;
-  border: 1.5px dashed #aaa;
-  border-radius: 6px;
-}
+
