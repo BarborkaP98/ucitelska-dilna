@@ -3,7 +3,7 @@
 
 function pokynProTema(nazev) {
   let m;
-
+  if (/seřaď pod sebe/.test(nazev)) return "Napiš čísla pod sebe (čárku pod čárku) a vypočítej.";
   if ((m = nazev.match(/^Zaokrouhlování.* na (.+)$/))) {
     const cil = m[1] === "celé" ? "celá čísla" : m[1];
     return "Zaokrouhli na " + cil + ".";
