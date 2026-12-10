@@ -6,9 +6,9 @@ function pokynProTema(nazev) {
   if (/Násobky a dělitelé/.test(nazev)) return "Napiš násobky nebo dělitele, nebo odpověz ano / ne.";
   if (/Znaky dělitelnosti/.test(nazev)) return "Rozhodni a napiš ano nebo ne.";
   if (/Prvočísla/.test(nazev)) return "Rozhodni (ano / ne), nebo vypiš prvočísla.";
-  if (/NSD/.test(nazev)) return "Najdi největšího společného dělitele.";
-  if (/NSN/.test(nazev)) return "Najdi nejmenší společný násobek.";
-  if (/prvočinitele/.test(nazev)) return "Rozlož číslo na součin prvočísel.";
+  if (/Největší společný dělitel/.test(nazev)) return "Najdi největšího společného dělitele.";
+  if (/Nejmenší společný násobek/.test(nazev)) return "Najdi nejmenší společný násobek.";
+  if (/součin prvočísel/.test(nazev)) return "Rozlož číslo na součin prvočísel.";
   if (/seřaď pod sebe/.test(nazev)) return "Napiš čísla pod sebe (čárku pod čárku) a vypočítej.";
   if ((m = nazev.match(/^Zaokrouhlování.* na (.+)$/))) {
     const cil = m[1] === "celé" ? "celá čísla" : m[1];
