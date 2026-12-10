@@ -98,7 +98,7 @@ function dlNsd() {
   } while (x === y || dlNsdF(x, y) !== 1);
   const a = Math.min(g * x, g * y);
   const b = Math.max(g * x, g * y);
-  return { text: "NSD(" + a + ", " + b + ") =", vysledek: g };
+  return { text: "D(" + a + ", " + b + ") =", vysledek: g };
 }
 
 // --- NSN ---
@@ -110,7 +110,7 @@ function dlNsn() {
     n = a * b / dlNsdF(a, b);
   } while (a === b || n > 120);
   return {
-    text: "NSN(" + Math.min(a, b) + ", " + Math.max(a, b) + ") =",
+    text: "n(" + Math.min(a, b) + ", " + Math.max(a, b) + ") =",
     vysledek: n
   };
 }
@@ -134,18 +134,18 @@ Object.assign(generatory, {
   "Násobky a dělitelé": dlNasobkyDelitele,
   "Znaky dělitelnosti": dlZnaky,
   "Prvočísla a čísla složená": dlPrvocislo,
-  "Největší společný dělitel (NSD)": dlNsd,
-  "Nejmenší společný násobek (NSN)": dlNsn,
-  "Rozklad na prvočinitele": dlRozklad
+  "Největší společný dělitel - D(a,b)": dlNsd,
+  "Nejmenší společný násobek - n(a,b)": dlNsn,
+  "Rozklad na součin prvočísel": dlRozklad
 });
 
 pridejTemata("6", [
   "Násobky a dělitelé",
   "Znaky dělitelnosti",
   "Prvočísla a čísla složená",
-  "Největší společný dělitel (NSD)",
-  "Nejmenší společný násobek (NSN)",
-  "Rozklad na prvočinitele"
+  "Největší společný dělitel - D(a,b)",
+  "Nejmenší společný násobek - n(a,b)",
+  "Rozklad na součin prvočísel"
 ]);
 
 naplnTemata();
