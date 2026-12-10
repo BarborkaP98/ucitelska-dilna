@@ -3,6 +3,7 @@
 
 function pokynProTema(nazev) {
   let m;
+   if (window.pokynyGeometrie && window.pokynyGeometrie[nazev]) return window.pokynyGeometrie[nazev];
   if (/Násobky a dělitelé/.test(nazev)) return "Napiš násobky nebo dělitele, nebo odpověz ano / ne.";
   if (/Znaky dělitelnosti/.test(nazev)) return "Rozhodni a napiš ano nebo ne.";
   if (/Prvočísla/.test(nazev)) return "Rozhodni (ano / ne), nebo vypiš prvočísla.";
