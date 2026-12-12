@@ -349,6 +349,14 @@ button:active {
 .zl-cele {
   margin-right: 0.1em;
 }
+.obrazek {
+  width: 100%;
+  margin: 2px 0 8px;
+}
+
+.ramecek-obrazek {
+  min-width: 0;
+}
 @media print {
   @page {
     size: A4;
