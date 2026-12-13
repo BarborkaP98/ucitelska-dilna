@@ -1,6 +1,6 @@
 // ---------- Obrázky (SVG) pro 1. ročník ----------
 // Načítá se PO algebra9.js a PŘED souhrn.js. Používá: geoReg, nahodneCislo, vyber,
-// slovniPodleTematu, slovniPodleZnamenka, vytvorRamecky.
+// slovniPodleTematu, slovniPodleZnamenka, slovniScitaniOdcitaniVice, vytvorRamecky.
 
 const obBunka = 24;   // velikost jednoho políčka ve skupině
 
@@ -124,7 +124,8 @@ function obScitani(max) {
   return { text: "Příklad:", vysledek: a + " + " + b + " = " + (a + b), siroka: true, obrazek: obrazek };
 }
 
-// ---------- Odčítání ----------
+// ---------- Odčítání (dítě si samo přeškrtne) ----------
+
 function obOdcitani(max) {
   const a = nahodneCislo(2, max), b = nahodneCislo(1, a - 1);
   const t = vyber(obTvary);
@@ -133,9 +134,11 @@ function obOdcitani(max) {
   const obrazek = obSvg(r.w, r.h, obSkupina(a, t.id, 0, 0, "#fff", 0));
   return { text: a + " − " + b + " =", vysledek: a - b, obrazek: obrazek };
 }
+
 function obScitaniOdcitani(max) {
   return Math.random() < 0.5 ? obScitani(max) : obOdcitani(max);
 }
+
 // ---------- O kolik víc / méně ----------
 
 function obVicMin() {
@@ -251,19 +254,21 @@ vytvorRamecky = function (polozky, jeReseni) {
 // ---------- Napojení na témata ----------
 
 const obPokynSpocitej = "Spočítej obrázky a doplň příklad.";
+const obPokynOdcitani = "Přeškrtni tolik obrázků, kolik odčítáš, a vypočítej.";
+const obPokynSmisene = "Spočítej obrázky. U odčítání nejdřív přeškrtni, kolik odčítáš.";
 
 geoReg("1", "Počítání předmětů do 10", function () { return obPocitani(10); }, "Spočítej a napiš, kolik jich je.");
 geoReg("1", "Počítání předmětů do 20", function () { return obPocitani(20); }, "Spočítej a napiš, kolik jich je.");
 geoReg("1", "Sčítání do 10 s obrázky", function () { return obScitani(10); }, obPokynSpocitej);
-geoReg("1", "Odčítání do 10 s obrázky", function () { return obOdcitani(10); }, "Přeškrtnuté obrázky se odečítají. Doplň příklad.");
-geoReg("1", "Sčítání a odčítání do 10 s obrázky", function () { return obScitaniOdcitani(10); }, "Podle obrázku doplň příklad. Přeškrtnuté obrázky se odečítají.");
+geoReg("1", "Odčítání do 10 s obrázky", function () { return obOdcitani(10); }, obPokynOdcitani);
+geoReg("1", "Sčítání a odčítání do 10 s obrázky", function () { return obScitaniOdcitani(10); }, obPokynSmisene);
 geoReg("1", "Sčítání do 20 s obrázky", function () { return obScitani(20); }, obPokynSpocitej);
-geoReg("1", "Odčítání do 20 s obrázky", function () { return obOdcitani(20); }, "Přeškrtnuté obrázky se odečítají. Doplň příklad.");
-geoReg("1", "Sčítání a odčítání do 20 s obrázky", function () { return obScitaniOdcitani(20); }, "Podle obrázku doplň příklad. Přeškrtnuté obrázky se odečítají.");
+geoReg("1", "Odčítání do 20 s obrázky", function () { return obOdcitani(20); }, obPokynOdcitani);
+geoReg("1", "Sčítání a odčítání do 20 s obrázky", function () { return obScitaniOdcitani(20); }, obPokynSmisene);
 geoReg("1", "O kolik je víc nebo méně (obrázky)", obVicMin, "Spočítej a odpověz na otázku.");
 geoReg("1", "Porovnávání skupin (obrázky)", obPorovnani, "Spočítej a doplň znaménko <, > nebo =.");
 geoReg("1", "Desítkový rámeček do 20", obDesetinny, "Podívej se na rámeček s tečkami a odpověz.");
-geoReg("1", "Počítání s obrázky dohromady", obMix, "Podívej se na obrázek a vypočítej nebo odpověz.");
+geoReg("1", "Počítání s obrázky dohromady", obMix, "Podívej se na obrázek a vypočítej nebo odpověz. U odčítání nejdřív přeškrtni, kolik odčítáš.");
 
 // Slovní úlohy u sčítání a odčítání s obrázky
 slovniPodleTematu["Sčítání do 10 s obrázky"] = function () { return slovniPodleZnamenka("+", 10, 1); };
@@ -272,11 +277,5 @@ slovniPodleTematu["Sčítání a odčítání do 10 s obrázky"] = function () {
 slovniPodleTematu["Sčítání do 20 s obrázky"] = function () { return slovniPodleZnamenka("+", 20, 1); };
 slovniPodleTematu["Odčítání do 20 s obrázky"] = function () { return slovniPodleZnamenka("−", 20, 1); };
 slovniPodleTematu["Sčítání a odčítání do 20 s obrázky"] = function () { return slovniScitaniOdcitaniVice(20); };
-// Nové pokyny k odčítání: děti škrtají samy
-const obPokynOdcitani = "Přeškrtni tolik obrázků, kolik odčítáš, a vypočítej.";
-window.pokynyGeometrie["Odčítání do 10 s obrázky"] = obPokynOdcitani;
-window.pokynyGeometrie["Odčítání do 20 s obrázky"] = obPokynOdcitani;
-window.pokynyGeometrie["Sčítání a odčítání do 10 s obrázky"] = "Spočítej obrázky. U odčítání nejdřív přeškrtni, kolik odčítáš.";
-window.pokynyGeometrie["Sčítání a odčítání do 20 s obrázky"] = "Spočítej obrázky. U odčítání nejdřív přeškrtni, kolik odčítáš.";
-window.pokynyGeometrie["Počítání s obrázky dohromady"] = "Podívej se na obrázek a vypočítej nebo odpověz. U odčítání nejdřív přeškrtni, kolik odčítáš.";
+
 naplnTemata();
