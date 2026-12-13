@@ -125,21 +125,13 @@ function obScitani(max) {
 }
 
 // ---------- Odčítání ----------
-
 function obOdcitani(max) {
   const a = nahodneCislo(2, max), b = nahodneCislo(1, a - 1);
   const t = vyber(obTvary);
   const r = obRozm(a);
-  const obrazek = obSvg(r.w, r.h, obSkupina(a, t.id, 0, 0, "#fff", b));
-
-  if (Math.random() < 0.6) {
-    return { text: a + " − " + b + " =", vysledek: a - b, obrazek: obrazek };
-  }
-  return { text: "Příklad:", vysledek: a + " − " + b + " = " + (a - b), siroka: true, obrazek: obrazek };
-}
-
-function obScitaniOdcitani(max) {
-  return Math.random() < 0.5 ? obScitani(max) : obOdcitani(max);
+  // všechny tvary jsou čisté, dítě si samo přeškrtne b z nich
+  const obrazek = obSvg(r.w, r.h, obSkupina(a, t.id, 0, 0, "#fff", 0));
+  return { text: a + " − " + b + " =", vysledek: a - b, obrazek: obrazek };
 }
 
 // ---------- O kolik víc / méně ----------
@@ -278,5 +270,11 @@ slovniPodleTematu["Sčítání a odčítání do 10 s obrázky"] = function () {
 slovniPodleTematu["Sčítání do 20 s obrázky"] = function () { return slovniPodleZnamenka("+", 20, 1); };
 slovniPodleTematu["Odčítání do 20 s obrázky"] = function () { return slovniPodleZnamenka("−", 20, 1); };
 slovniPodleTematu["Sčítání a odčítání do 20 s obrázky"] = function () { return slovniScitaniOdcitaniVice(20); };
-
+// Nové pokyny k odčítání: děti škrtají samy
+const obPokynOdcitani = "Přeškrtni tolik obrázků, kolik odčítáš, a vypočítej.";
+window.pokynyGeometrie["Odčítání do 10 s obrázky"] = obPokynOdcitani;
+window.pokynyGeometrie["Odčítání do 20 s obrázky"] = obPokynOdcitani;
+window.pokynyGeometrie["Sčítání a odčítání do 10 s obrázky"] = "Spočítej obrázky. U odčítání nejdřív přeškrtni, kolik odčítáš.";
+window.pokynyGeometrie["Sčítání a odčítání do 20 s obrázky"] = "Spočítej obrázky. U odčítání nejdřív přeškrtni, kolik odčítáš.";
+window.pokynyGeometrie["Počítání s obrázky dohromady"] = "Podívej se na obrázek a vypočítej nebo odpověz. U odčítání nejdřív přeškrtni, kolik odčítáš.";
 naplnTemata();
