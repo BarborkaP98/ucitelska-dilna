@@ -133,7 +133,9 @@ function obOdcitani(max) {
   const obrazek = obSvg(r.w, r.h, obSkupina(a, t.id, 0, 0, "#fff", 0));
   return { text: a + " − " + b + " =", vysledek: a - b, obrazek: obrazek };
 }
-
+function obScitaniOdcitani(max) {
+  return Math.random() < 0.5 ? obScitani(max) : obOdcitani(max);
+}
 // ---------- O kolik víc / méně ----------
 
 function obVicMin() {
