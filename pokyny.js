@@ -18,7 +18,7 @@ function pokynProTema(nazev) {
   if (/Porovnávání/.test(nazev)) return "Doplň znaménko <, > nebo =.";
   if (/Číselný obor|Přirozená čísla/.test(nazev)) return "Doplň znaménko <, > nebo =, napiš číslo před a po, nebo sečti.";
   if (/Doplňování/.test(nazev)) return "Doplň chybějící číslo do čtverečku.";
-  if (/Písemné sčítání a odčítání desetinných/.test(nazev)) return "Vypočítej písemně. Čárku piš pod čárku.";
+  if (/Písemné sčítání a odčítání desetinných/.test(nazev)) return "Vypočítej písemně.";
   if (/Dělení se zbytkem|Písemné dělení/.test(nazev)) return "Vypočítej. Pokud vyjde zbytek, napiš ho.";
   if (/Písemné/.test(nazev)) return "Vypočítej písemně.";
   if (/Pořadí operací/.test(nazev)) return "Vypočítej a dodržuj pořadí operací.";
