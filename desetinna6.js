@@ -36,7 +36,7 @@ function desNepisemne(maxCelych, maxDes) {
 }
 
 Object.assign(generatory, {
-  "Sčítání a odčítání desetinných čísel – seřaď pod sebe": function () { return desNepisemne(100, 3); }
+  "Sčítání a odčítání desetinných čísel (zápis v řádku)": function () { return desNepisemne(100, 3); }
 });
 
 // Rámeček s volným místem pod příkladem (a bez linky na odpověď)
@@ -64,5 +64,5 @@ vytvorRamecky = function (polozky, jeReseni) {
   return mrizka;
 };
 
-pridejTemata("6", ["Sčítání a odčítání desetinných čísel – seřaď pod sebe"]);
+pridejTemata("6", ["Sčítání a odčítání desetinných čísel (zápis v řádku)"]);
 naplnTemata();
