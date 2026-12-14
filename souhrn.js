@@ -166,7 +166,7 @@ tlacitko.addEventListener("click", function () {
     sekce.className = "list-testu" + (index > 0 ? " dalsi-varianta" : "");
 
     const bodu = pocet + 2 * l.slovni.length;
-    sekce.appendChild(vytvorHlavicku("Souhrnný test" + popis(l.oznaceni), true, bodu));
+    sekce.appendChild(vytvorHlavicku("Test" + popis(l.oznaceni), true, bodu));
 
     const mrizka = vytvorRamecky(l.priklady, false);
     sekce.appendChild(mrizka);
