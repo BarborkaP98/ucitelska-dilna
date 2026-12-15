@@ -65,3 +65,23 @@ vytvorRamecky = function (polozky, jeReseni) {
 
   return mrizka;
 };
+// ---------- Pokyny podle materiálu ----------
+// Pracovní list: podrobné pokyny. Test a souhrnný test: jen "Vypočítej." / "Vyřeš.",
+// kromě témat, kde je pokyn nutný (např. zaokrouhlování, obrázky).
+
+const pokynPlny = pokynProTema;
+
+// Témata, u kterých se pokyn v testu nezkracuje (upravte podle potřeby)
+const pokynVyjimky = [/Zaokrouhlování/, /obrázk/i];
+
+pokynProTema = function (nazev) {
+  const jeTest = material.value === "test" || material.value === "souhrn";
+
+  if (/Vytýkání/.test(nazev)) return "Vypočítej.";
+  if (!jeTest) return pokynPlny(nazev);
+
+  const vyjimka = pokynVyjimky.some(function (re) { return re.test(nazev); });
+  if (vyjimka) return pokynPlny(nazev);
+
+  return /rovnic|Soustav/i.test(nazev) ? "Vyřeš." : "Vypočítej.";
+};
