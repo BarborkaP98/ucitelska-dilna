@@ -86,26 +86,30 @@ function souhrnPriklady(prirazene, pouzite) {
   });
 }
 
-// Slovní úlohy: "auto" bere úlohy z vybraných témat (střídavě), jinak podle zvoleného druhu
-function souhrnSlovni(pocet, druh, vybrane, pouzite) {
-  const seznam = [];
-  const sTemata = michej(vybrane.filter(function (n) { return slovniPodleTematu[n]; }));
+// Plán slovních úloh: které téma bude na které pozici (losuje se jen jednou pro všechny varianty)
+function planSlovni(pocet, druh, vybrane) {
+  if (druh !== "auto") return new Array(pocet).fill(null);
 
-  for (let i = 0; i < pocet; i++) {
+  const sTemata = michej(vybrane.filter(function (n) { return slovniPodleTematu[n]; }));
+  const plan = [];
+  if (sTemata.length === 0) return plan;
+  for (let i = 0; i < pocet; i++) plan.push(sTemata[i % sTemata.length]);
+  return plan;
+}
+
+// Slovní úlohy podle plánu; null v plánu = druh zvolený ručně
+function souhrnSlovni(plan, druh, pouzite) {
+  const seznam = [];
+  plan.forEach(function (nazev) {
     let u = null;
     for (let pokus = 0; pokus < 30; pokus++) {
-      if (druh === "auto") {
-        if (sTemata.length === 0) { u = null; break; }
-        u = slovniPodleTematu[sTemata[(i + pokus) % sTemata.length]]();
-      } else {
-        u = slovniUlohaDruh(druh);
-      }
+      u = nazev ? slovniPodleTematu[nazev]() : slovniUlohaDruh(druh);
       if (!u || !pouzite.has(u.text)) break;
     }
-    if (!u) break;
+    if (!u) return;
     pouzite.add(u.text);
     seznam.push(u);
-  }
+  });
   return seznam;
 }
 
@@ -131,12 +135,14 @@ tlacitko.addEventListener("click", function () {
   const varianty = varianta === "AB" ? ["A", "B"] : [varianta];
   const popis = function (v) { return varianta !== "A" ? " – varianta " + v : ""; };
 
-  const pouzite = new Set();
+   const pouzite = new Set();
+  const prirazene = rozdelTemata(vybrane, pocet);                    // jednou pro všechny varianty
+  const planSl = planSlovni(pocetSlovnich, druhSlovnich, vybrane);   // jednou pro všechny varianty
   const listy = varianty.map(function (v) {
     return {
       oznaceni: v,
-      priklady: souhrnPriklady(rozdelTemata(vybrane, pocet), pouzite),
-      slovni: souhrnSlovni(pocetSlovnich, druhSlovnich, vybrane, pouzite)
+      priklady: souhrnPriklady(prirazene, pouzite),
+      slovni: souhrnSlovni(planSl, druhSlovnich, pouzite)
     };
   });
 
