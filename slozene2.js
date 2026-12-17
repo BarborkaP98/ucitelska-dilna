@@ -138,6 +138,8 @@ function zxSlozitejsi() {
 
 const zxStyl = document.createElement("style");
 zxStyl.textContent =
+  ".zl-slozeny{align-items:stretch !important}" +
+  ".zs-cit,.zs-jm{text-align:center}" +
   ".zs-cit .zl-slozeny,.zs-jm .zl-slozeny{font-size:.9em;margin:0 .15em}" +
   ".zs-cit .zl-slozeny .zs-cit,.zs-jm .zl-slozeny .zs-cit{border-bottom-width:1.5px}";
 document.head.appendChild(zxStyl);
