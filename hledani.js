@@ -104,6 +104,7 @@
     tema.value = nazev;
     tema.dispatchEvent(new Event("change"));
     hledej.value = "";
+      otevrenaSkupina = null;
     det.open = false;
     vykresli();
   }
@@ -124,6 +125,8 @@
     return b;
   }
 
+  let otevrenaSkupina = null;
+
   function vykresliSkupiny() {
     const r = rocnik.value;
     const poradi = [];
@@ -135,15 +138,30 @@
       mapa[klic].temata.push(n);
     });
 
+    const vsechny = [];
+
     poradi.forEach(function (klic) {
       const g = mapa[klic];
       const d = document.createElement("details");
       d.className = "tp-skupina";
-      d.open = g.temata.indexOf(tema.value) !== -1;
+      d.open = klic === otevrenaSkupina;
       const s = document.createElement("summary");
-      s.textContent = g.ikona + " " + g.nazev + " (" + g.temata.length + ")";
+      const jeVybrana = g.temata.indexOf(tema.value) !== -1;
+      s.textContent = g.ikona + " " + g.nazev + " (" + g.temata.length + ")" + (jeVybrana ? "  ●" : "");
       d.appendChild(s);
       g.temata.forEach(function (n) { d.appendChild(tlacitko(n, r, false)); });
+
+      // otevřená je vždy jen jedna skupina
+      d.addEventListener("toggle", function () {
+        if (d.open) {
+          otevrenaSkupina = klic;
+          vsechny.forEach(function (x) { if (x !== d && x.open) x.open = false; });
+        } else if (otevrenaSkupina === klic) {
+          otevrenaSkupina = null;
+        }
+      });
+
+      vsechny.push(d);
       seznam.appendChild(d);
     });
   }
@@ -180,7 +198,9 @@
     if (q) prvniVysledek = vykresliVysledky(q);
     else vykresliSkupiny();
   }
-
+  det.addEventListener("toggle", function () {
+    if (det.open) { otevrenaSkupina = null; vykresli(); }
+  });
   hledej.addEventListener("input", vykresli);
   bezOdeslani(hledej, function () {
     if (prvniVysledek) vyberTema(prvniVysledek.r, prvniVysledek.n);
