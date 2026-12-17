@@ -218,20 +218,25 @@ function tePrevedIndex(uzel) {
   const uzly = [];
   while (walker.nextNode()) uzly.push(walker.currentNode);
 
+  const re = /(v|S)_(pl|p|t)(?![A-Za-zěščřžýáíéúůďťň])/g;
+
   uzly.forEach(function (t) {
     const s = t.nodeValue;
-    if (s.indexOf("v_t") === -1) return;
-    const casti = s.split("v_t");
+    re.lastIndex = 0;
+    if (!re.test(s)) return;
+    re.lastIndex = 0;
+
     const frag = document.createDocumentFragment();
-    casti.forEach(function (c, i) {
-      if (c) frag.appendChild(document.createTextNode(c));
-      if (i < casti.length - 1) {
-        frag.appendChild(document.createTextNode("v"));
-        const sub = document.createElement("sub");
-        sub.textContent = "t";
-        frag.appendChild(sub);
-      }
-    });
+    let posledni = 0, m;
+    while ((m = re.exec(s)) !== null) {
+      if (m.index > posledni) frag.appendChild(document.createTextNode(s.slice(posledni, m.index)));
+      frag.appendChild(document.createTextNode(m[1]));
+      const sub = document.createElement("sub");
+      sub.textContent = m[2];
+      frag.appendChild(sub);
+      posledni = m.index + m[0].length;
+    }
+    if (posledni < s.length) frag.appendChild(document.createTextNode(s.slice(posledni)));
     t.parentNode.replaceChild(frag, t);
   });
 }
@@ -303,5 +308,39 @@ const teKvadrSlovni = function () { return vyber([geoSlovniObjem, teSlovniAkvari
 geoSlovniVse = function () {
   return vyber([geoSlovniObjem, geoSlovniPyth, geoSlovniKruh, teSlovniAkvarium, teSlovniBazen, teSlovniValec])();
 };
+// ---------- Povrch z podstavy a pláště: S = 2 · S_p + S_pl ----------
 
+function teSplPovrch() {
+  const druh = nahodneCislo(1, 4);
+
+  if (druh <= 2) {
+    // válec
+    const r = nahodneCislo(2, 10), v = nahodneCislo(2, 12);
+    const sp = 314 * r * r, spl = 628 * r * v;
+    if (druh === 1) {
+      return teU("Válec\nS_p = " + teF(sp) + " cm²\nS_pl = " + teF(spl) + " cm²\nS =", teF(2 * sp + spl) + " cm²", "cm²");
+    }
+    return teU("Válec\nS = " + teF(2 * sp + spl) + " cm²\nS_p = " + teF(sp) + " cm²\nS_pl =", teF(spl) + " cm²", "cm²");
+  }
+
+  // hranol
+  const sp = nahodneCislo(4, 30), obvod = nahodneCislo(8, 30), v = nahodneCislo(2, 12);
+  const spl = obvod * v;
+  if (druh === 3) {
+    return teU("Hranol\nS_p = " + sp + " cm²\nS_pl = " + spl + " cm²\nS =", (2 * sp + spl) + " cm²", "cm²");
+  }
+  return teU("Hranol\nS = " + (2 * sp + spl) + " cm²\nS_p = " + sp + " cm²\nS_pl =", spl + " cm²", "cm²");
+}
+
+geoReg("7", "Hranol: povrch z podstavy a pláště", function () {
+  let p;
+  do { p = teSplPovrch(); } while (p.text.indexOf("Válec") === 0);
+  return p;
+}, "Vypočítej. Povrch hranolu je S = 2 · S_p + S_pl.");
+
+geoReg("8", "Válec: povrch z podstavy a pláště", function () {
+  let p;
+  do { p = teSplPovrch(); } while (p.text.indexOf("Hranol") === 0);
+  return p;
+}, "Vypočítej. Povrch válce je S = 2 · S_p + S_pl. Použij π = 3,14.");
 naplnTemata();
