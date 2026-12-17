@@ -2,7 +2,7 @@
 // Načítá se PO souhrn.js. Používá: temata, generatory, rocnik, tema, material, souhrnPanel.
 
 (function () {
-  // [regulární výraz názvu tématu, ikona, název skupiny]; platí první shoda
+  // [regulární výraz názvu tématu, název skupiny]; platí první shoda
   const SKUPINY = [
     [/Soustav/, "Soustavy rovnic"],
     [/Lomené/, "Lomené výrazy"],
@@ -11,7 +11,7 @@
     [/ocnin|odmocnin|10ⁿ/, "Mocniny a odmocniny"],
     [/Funkc|Goniometr/, "Funkce a goniometrie"],
     [/Finanční/, "Finanční matematika"],
-    [/Poměr|[Úú]měrnost|Měřítko/, "⚖", "Poměr a úměrnost"],
+    [/Poměr|[Úú]měrnost|Měřítko/, "Poměr a úměrnost"],
     [/[Pp]rocent|Promile|Zdražení|Základ: kolik/, "Procenta"],
     [/Racionální|Celá|celých|Opačné číslo/, "Celá a racionální čísla"],
     [/[Zz]lom[ek]/, "Zlomky"],
@@ -31,9 +31,9 @@
 
   function skupinaPro(nazev) {
     for (let i = 0; i < SKUPINY.length; i++) {
-      if (SKUPINY[i][0].test(nazev)) return SKUPINY[i];
+      if (SKUPINY[i][0].test(nazev)) return SKUPINY[i][1];
     }
-    return [null, "📚", "Ostatní"];
+    return "Ostatní";
   }
 
   function norm(s) {
@@ -54,7 +54,9 @@
       }
     });
   }
-  if (tema.form) tema.form.addEventListener("submit", function (e) { e.preventDefault(); });
+  if (tema.form) {
+    tema.form.addEventListener("submit", function (e) { e.preventDefault(); });
+  }
 
   // ---------- Vzhled ----------
   const styl = document.createElement("style");
@@ -96,6 +98,9 @@
   obal.appendChild(det);
   tema.insertAdjacentElement("afterend", obal);
 
+  let otevrenaSkupina = null;
+  let prvniVysledek = null;
+
   function vyberTema(r, nazev) {
     if (rocnik.value !== r) {
       rocnik.value = r;
@@ -104,7 +109,7 @@
     tema.value = nazev;
     tema.dispatchEvent(new Event("change"));
     hledej.value = "";
-      otevrenaSkupina = null;
+    otevrenaSkupina = null;
     det.open = false;
     vykresli();
   }
@@ -125,16 +130,17 @@
     return b;
   }
 
-  let otevrenaSkupina = null;
-
   function vykresliSkupiny() {
     const r = rocnik.value;
     const poradi = [];
     const mapa = {};
+
     (temata[r] || []).forEach(function (n) {
-      const s = skupinaPro(n);
-      const klic = s[2];
-      if (!mapa[klic]) { mapa[klic] = { ikona: s[1], nazev: klic, temata: [] }; poradi.push(klic); }
+      const klic = skupinaPro(n);
+      if (!mapa[klic]) {
+        mapa[klic] = { nazev: klic, temata: [] };
+        poradi.push(klic);
+      }
       mapa[klic].temata.push(n);
     });
 
@@ -145,10 +151,12 @@
       const d = document.createElement("details");
       d.className = "tp-skupina";
       d.open = klic === otevrenaSkupina;
+
       const s = document.createElement("summary");
       const jeVybrana = g.temata.indexOf(tema.value) !== -1;
-      s.textContent = g.ikona + " " + g.nazev + " (" + g.temata.length + ")" + (jeVybrana ? "  ●" : "");
+      s.textContent = g.nazev + " (" + g.temata.length + ")" + (jeVybrana ? "  ●" : "");
       d.appendChild(s);
+
       g.temata.forEach(function (n) { d.appendChild(tlacitko(n, r, false)); });
 
       // otevřená je vždy jen jedna skupina
@@ -171,10 +179,8 @@
     Object.keys(temata).sort(function (a, b) { return a - b; }).forEach(function (r) {
       temata[r].forEach(function (n) {
         if (!generatory[n]) return;
-        const s = skupinaPro(n);
-        if (!shoda(q, n + " " + s[2] + " " + r + ". ročník")) return;
-        const b = tlacitko(n, r, true);
-        seznam.appendChild(b);
+        if (!shoda(q, n + " " + skupinaPro(n) + " " + r + ". ročník")) return;
+        seznam.appendChild(tlacitko(n, r, true));
         if (!prvni) prvni = { r: r, n: n };
         pocet++;
       });
@@ -188,8 +194,6 @@
     return prvni;
   }
 
-  let prvniVysledek = null;
-
   function vykresli() {
     seznam.innerHTML = "";
     sum.textContent = "▾ " + (tema.value || "Vyberte téma");
@@ -198,9 +202,12 @@
     if (q) prvniVysledek = vykresliVysledky(q);
     else vykresliSkupiny();
   }
+
+  // Při každém otevření výběru začít se sbalenými skupinami
   det.addEventListener("toggle", function () {
     if (det.open) { otevrenaSkupina = null; vykresli(); }
   });
+
   hledej.addEventListener("input", vykresli);
   bezOdeslani(hledej, function () {
     if (prvniVysledek) vyberTema(prvniVysledek.r, prvniVysledek.n);
