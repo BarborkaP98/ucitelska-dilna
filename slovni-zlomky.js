@@ -146,3 +146,19 @@ slovniUlohaDruh = function (druh) {
   if (druh === "zlomkycasti") return szCasti();
   return szPuvodniDruh(druh);
 };
+// ---------- Řetězové zlomky se vyřazují ----------
+
+// 1) téma zmizí z nabídky a z generátorů
+delete generatory["Složené zlomky: řetězové"];
+(function () {
+  const s = temata["7"];
+  const i = s.indexOf("Složené zlomky: řetězové");
+  if (i !== -1) s.splice(i, 1);
+})();
+
+// 2) souhrnné téma "Složené zlomky" už řetězové nemíchá
+generatory["Složené zlomky"] = function () {
+  return vyber([zsVse, zxSlozitejsi])();
+};
+
+naplnTemata();
