@@ -4,6 +4,7 @@
 (function () {
   // [regulární výraz názvu tématu, název skupiny]; platí první shoda
   const SKUPINY = [
+    [/růměr/, "Statistika"],
     [/Soustav/, "Soustavy rovnic"],
     [/Lomené/, "Lomené výrazy"],
     [/rovnic/i, "Rovnice"],
